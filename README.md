@@ -1,28 +1,44 @@
-# Zuzuki Cafe website (demo)
+# Zuzuki Cafe v2
 
-Fast, static cafe website: menu with build-your-order, WhatsApp ordering and table booking, gallery, Hindi/English switch.
-No backend, no database, no API keys, no cookies, no third-party scripts.
+Polished neighbourhood cafe web app with an editorial neo-brutalist design, smooth 60fps animations, bilingual **English / हिंदी** support, dark mode, customizable cart with GST receipts, and **Vercel Serverless Functions** backend.
 
-## Files
-| File | What it is |
+## What's Inside
+
+| Path | Purpose |
 |---|---|
-| `index.html` | Pages, styles and photos (built in) |
-| `app.js` | Site logic (do not edit unless you know JavaScript) |
-| `config.js` | **Edit this per client**: WhatsApp number, hours, address, phone, email, Instagram, dish prices |
-| `vercel.json` | Security headers for Vercel (CSP, anti-clickjacking, HSTS) |
+| `index.html` | Lean semantic HTML (~20 KB, down from 2.23 MB!), SEO/OpenGraph tags, JSON-LD schema |
+| `styles.css` | Full design system (light/dark tokens, glass sticky nav, bento grid, responsive layout, animations) |
+| `app.js` | Frontend app: live API sync, persistent `localStorage` cart, customization modal, lightbox, reviews, tracking |
+| `config.js` | Single-file client branding & demo contact details |
+| `assets/images/` | 26 unique, deduplicated cafe & food JPEGs (cached immutably on Vercel) |
+| `api/health.js` | `GET /api/health` — live IST open/closed clock & storage status |
+| `api/menu.js` | `GET /api/menu` — authoritative menu catalog with filtering (`?category=`, `?veg=`, `?q=`) |
+| `api/orders.js` | `POST /api/orders` & `GET /api/orders?ref=ZZK-...` — server-side price/coupon/GST calculation + receipt ref |
+| `api/bookings.js` | `POST /api/bookings` & `GET /api/bookings?ref=TBL-...` — validated table reservation + ref |
+| `api/reviews.js` | `GET /api/reviews` & `POST /api/reviews` — guest reviews with live rating summary |
+| `dev-server.mjs` | Zero-dependency local server serving both static files and `/api/*` |
+| `vercel.json` | Security headers (CSP with `connect-src 'self'`), immutable asset caching, no-store API headers |
 
-Upload all files together. `index.html` will not work without `app.js` and `config.js`.
+## Run Locally
 
-## Customise for a client
-1. Open `config.js` and fill in `CFG` (number with country code, digits only) and `PR` (prices).
-2. Search `app.js` / `index.html` for `[` placeholders (offer, reviews, story, years) and replace them.
+```bash
+node dev-server.mjs
+```
 
-## Deploy
-- **Vercel:** import the GitHub repo, Framework Preset `Other`, Deploy. `vercel.json` adds the security headers.
-- **GitHub Pages:** Settings > Pages > Deploy from branch > `main` / root. (Pages cannot set HTTP headers; the CSP `<meta>` tag in `index.html` still applies.)
+Open `http://127.0.0.1:4173`.
 
-## Security notes
-- Strict Content-Security-Policy: scripts only from this site, no inline scripts, no outside connections, no framing.
-- All visitor input (booking form, search) is validated and length-limited; it is only ever put into a WhatsApp link, never into the page as HTML.
-- The WhatsApp number and address are public by design. Use a business number.
-- Turn on 2-factor authentication for your GitHub and Vercel accounts. Never commit passwords or API keys.
+## Customize for Production
+
+1. Update sample contact details (`wa`, `phone`, `email`, `address`, `handle`) in `config.js`.
+2. Set matching environment variables on Vercel (optional — defaults work immediately):
+   - `ZUZUKI_WA_NUMBER`
+   - `ZUZUKI_PHONE`
+   - `ZUZUKI_EMAIL`
+   - `ZUZUKI_ADDRESS`
+   - `ZUZUKI_OPEN_HOUR` / `ZUZUKI_CLOSE_HOUR`
+3. **Optional persistent database**: Connect Upstash Redis (or Vercel KV) by setting `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Without them, the API transparently runs in `memory-demo` mode.
+
+## Promo Codes (Built-in Demo)
+
+- `BREW10` — 10% off orders above ₹200
+- `FIRSTCUP` — ₹50 off orders above ₹150

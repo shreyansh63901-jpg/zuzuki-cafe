@@ -1,0 +1,14 @@
+{
+  "name": "zuzuki-cafe",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zuzuki Cafe — crafted neighborhood cafe website with Vercel Serverless Functions backend",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "start": "node dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
