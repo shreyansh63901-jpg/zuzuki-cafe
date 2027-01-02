@@ -1,9 +1,9 @@
 export const CAFE = {
   name: 'Zuzuki Cafe',
-  wa: process.env.ZUZUKI_WA_NUMBER || '919800000000',
-  phone: process.env.ZUZUKI_PHONE || '+91 98000 00000',
-  email: process.env.ZUZUKI_EMAIL || 'hello@zuzukicafe.com',
-  address: process.env.ZUZUKI_ADDRESS || '14 Maple Lane, Indiranagar, Bengaluru',
+  wa: process.env.ZUZUKI_WA_NUMBER || '',
+  phone: process.env.ZUZUKI_PHONE || '',
+  email: process.env.ZUZUKI_EMAIL || '',
+  address: process.env.ZUZUKI_ADDRESS || '',
   openHour: Number(process.env.ZUZUKI_OPEN_HOUR || 8),
   closeHour: Number(process.env.ZUZUKI_CLOSE_HOUR || 22),
   timezone: 'Asia/Kolkata',
@@ -12,7 +12,7 @@ export const CAFE = {
 
 export const CATEGORIES = [
   { id: 'coffee', en: 'Coffee & Chai', hi: 'कॉफ़ी और चाय' },
-  { id: 'breakfast', en: 'All Day Breakfast', hi: 'ऑल डे ब्रेकफास्ट' },
+  { id: 'breakfast', en: 'Breakfast', hi: 'नाश्ता' },
   { id: 'plates', en: 'Small Plates', hi: 'स्मॉल प्लेट्स' },
   { id: 'comfort', en: 'Burgers, Pasta & Pizza', hi: 'बर्गर, पास्ता और पिज़्ज़ा' },
   { id: 'mains', en: 'Main Courses', hi: 'मेन कोर्स' },
@@ -22,10 +22,10 @@ export const CATEGORIES = [
 export const ADDONS = {
   'oat-milk': { id: 'oat-milk', en: 'Oat milk', hi: 'ओट मिल्क', price: 45 },
   'extra-shot': { id: 'extra-shot', en: 'Extra espresso shot', hi: 'एक्स्ट्रा शॉट', price: 50 },
-  'iced': { id: 'iced', en: 'Make it iced', hi: 'आइस्ड बनाएँ', price: 20 },
+  'iced': { id: 'iced', en: 'Served iced', hi: 'बर्फ़ के साथ', price: 20 },
   'cheese': { id: 'cheese', en: 'Extra cheese', hi: 'एक्स्ट्रा चीज़', price: 40 },
   'fries': { id: 'fries', en: 'Side masala fries', hi: 'मसाला फ़्राइज़', price: 90 },
-  'scoop': { id: 'scoop', en: 'Extra vanilla scoop', hi: 'एक्स्ट्रा आइसक्रीम स्कूप', price: 60 }
+  'scoop': { id: 'scoop', en: 'Vanilla ice cream scoop', hi: 'वनीला आइसक्रीम स्कूप', price: 60 }
 };
 
 export const MENU = [
@@ -33,322 +33,276 @@ export const MENU = [
     id: 'espresso',
     name: 'Espresso',
     nameHi: 'एस्प्रेसो',
-    desc: 'Double shot pulled from Chikmagalur medium-dark roast. Bold, syrupy, clean.',
-    descHi: 'चिकमगलूर रोस्ट से डबल शॉट। कड़क, मखमली और साफ़ स्वाद।',
+    desc: 'Double shot, medium-dark roast.',
+    descHi: 'डबल शॉट, मीडियम-डार्क रोस्ट।',
     price: 120,
     category: 'coffee',
     tag: 'Veg',
     image: 'assets/images/espresso.jpg',
     prepMins: 4,
     addons: ['extra-shot', 'iced'],
-    featured: false,
-    badge: 'Classic'
+    featured: false
   },
   {
     id: 'cappuccino',
     name: 'Cappuccino',
     nameHi: 'कैपुचिनो',
-    desc: 'Velvety microfoam rosetta poured over a rich double espresso shot.',
-    descHi: 'रिच डबल एस्प्रेसो पर मखमली मिल्क फ़ोम की रोसेट्टा।',
+    desc: 'Double espresso with steamed milk and foam.',
+    descHi: 'डबल एस्प्रेसो, गर्म दूध और फ़ोम।',
     price: 160,
     category: 'coffee',
     tag: 'Veg',
     image: 'assets/images/cappuccino.jpg',
     prepMins: 5,
     addons: ['oat-milk', 'extra-shot'],
-    featured: true,
-    badge: 'Bestseller'
+    featured: true
   },
   {
     id: 'masala-chai',
     name: 'Masala Chai',
     nameHi: 'मसाला चाय',
-    desc: 'Slow-simmered Assam CTC with crushed cardamom, ginger, clove and pepper.',
-    descHi: 'इलायची, अदरक, लौंग और काली मिर्च के साथ धीमी आंच पर उबली असम चाय।',
+    desc: 'Black tea simmered with ginger, cardamom, and whole spices.',
+    descHi: 'अदरक, इलायची और साबुत मसालों के साथ उबली चाय।',
     price: 80,
     category: 'coffee',
     tag: 'Veg',
     image: 'assets/images/masala-chai.jpg',
     prepMins: 6,
     addons: ['oat-milk'],
-    featured: true,
-    badge: 'House Fav'
+    featured: true
   },
   {
     id: 'cold-coffee',
     name: 'Cold Coffee',
     nameHi: 'कोल्ड कॉफ़ी',
-    desc: 'Thick-blended espresso frappe swirled over crystal ice and dark cocoa.',
-    descHi: 'बर्फ़ और डार्क कोको के साथ गाढ़ी ब्लेंड की हुई कोल्ड कॉफ़ी।',
+    desc: 'Blended chilled coffee with cocoa over ice.',
+    descHi: 'कोको और बर्फ़ के साथ ब्लेंड की हुई ठंडी कॉफ़ी।',
     price: 180,
     category: 'coffee',
     tag: 'Veg',
     image: 'assets/images/cold-coffee.jpg',
     prepMins: 5,
     addons: ['oat-milk', 'extra-shot', 'scoop'],
-    featured: true,
-    badge: 'Bestseller'
+    featured: true
   },
   {
     id: 'masala-omelette-toast',
     name: 'Masala Omelette Toast',
     nameHi: 'मसाला आमलेट टोस्ट',
-    desc: 'Fluffy spiced eggs, charred chilli and fresh coriander on buttered sourdough.',
-    descHi: 'बटर्ड सावरडो पर मसालेदार फूला आमलेट और ताज़ा धनिया।',
+    desc: 'Spiced eggs, chilli, and coriander on buttered sourdough.',
+    descHi: 'बटर्ड सावरडो पर मसालेदार अंडे, मिर्च और धनिया।',
     price: 200,
     category: 'breakfast',
     tag: 'Egg',
     image: 'assets/images/masala-omelette-toast.jpg',
     prepMins: 10,
     addons: ['cheese'],
-    featured: false,
-    badge: 'Morning Hit'
+    featured: false
   },
   {
     id: 'fruit-granola-bowl',
     name: 'Fruit & Granola Bowl',
     nameHi: 'फ्रूट एंड ग्रैनोला बाउल',
-    desc: 'Hung curd, seasonal berries, banana, honey drizzle and toasted almond granola.',
-    descHi: 'ताज़े मौसमी फल, दही, शहद और रोस्टेड बादाम ग्रैनोला।',
+    desc: 'Curd, seasonal fruit, honey, and toasted oat granola.',
+    descHi: 'दही, मौसमी फल, शहद और रोस्टेड ओट ग्रैनोला।',
     price: 220,
     category: 'breakfast',
     tag: 'Veg',
     image: 'assets/images/fruit-granola-bowl.jpg',
     prepMins: 6,
     addons: [],
-    featured: false,
-    badge: 'Fresh'
+    featured: false
   },
   {
     id: 'sunrise-platter',
     name: 'Sunrise Platter',
     nameHi: 'सनराइज़ प्लैटर',
-    desc: 'Sourdough toast, farm eggs your way, herb baby potatoes and cold-pressed juice.',
-    descHi: 'सावरडो टोस्ट, अंडे, हर्ब आलू और ताज़ा जूस का पूरा नाश्ता।',
+    desc: 'Toast, eggs cooked to order, herb potatoes, and fresh juice.',
+    descHi: 'टोस्ट, अंडे, हर्ब आलू और ताज़ा जूस।',
     price: 320,
     category: 'breakfast',
     tag: 'Egg',
     image: 'assets/images/sunrise-platter.jpg',
     prepMins: 14,
     addons: ['cheese', 'fries'],
-    featured: true,
-    badge: 'Filling'
+    featured: false
   },
   {
     id: 'crispy-corn-bites',
     name: 'Crispy Corn Bites',
     nameHi: 'क्रिस्पी कॉर्न बाइट्स',
-    desc: 'Golden spiced corn fritters tossed with lime zest and served with tangy house dip.',
-    descHi: 'सुनहरे कुरकुरे कॉर्न फ्रिटर्स और टैंगी हाउस डिप।',
+    desc: 'Spiced corn fritters served with lime and house dip.',
+    descHi: 'नींबू और हाउस डिप के साथ कुरकुरे कॉर्न फ्रिटर्स।',
     price: 180,
     category: 'plates',
     tag: 'Veg',
     image: 'assets/images/crispy-corn-bites.jpg',
     prepMins: 10,
     addons: ['cheese'],
-    featured: false,
-    badge: 'Shareable'
+    featured: false
   },
   {
     id: 'paneer-tikka-tacos',
     name: 'Paneer Tikka Tacos',
     nameHi: 'पनीर टिक्का टैको',
-    desc: 'Charred tandoori paneer, pickled onion slaw and cool mint yogurt in soft shells.',
-    descHi: 'स्मोकी तंदूरी पनीर, पिकल्ड प्याज़ स्लॉ और पुदीना दही।',
+    desc: 'Roasted spiced paneer, pickled onion slaw, and mint curd.',
+    descHi: 'भुना मसाला पनीर, प्याज़ स्लॉ और पुदीना दही।',
     price: 240,
     category: 'plates',
     tag: 'Veg',
     image: 'assets/images/paneer-tikka-tacos.jpg',
     prepMins: 12,
     addons: ['cheese'],
-    featured: true,
-    badge: 'Chef Pick'
+    featured: true
   },
   {
     id: 'loaded-nachos',
     name: 'Loaded Nachos',
     nameHi: 'लोडेड नाचोज़',
-    desc: 'House tortilla chips piled with molten cheddar, black beans, salsa and jalapeños.',
-    descHi: 'मेल्टेड चीज़, ब्लैक बीन्स, साल्सा और जलापेनो के साथ क्रंची नाचोज़।',
+    desc: 'Tortilla chips with cheddar sauce, black beans, salsa, and jalapeños.',
+    descHi: 'चीज़ सॉस, ब्लैक बीन्स, साल्सा और जलापेनो के साथ नाचोज़।',
     price: 260,
     category: 'plates',
     tag: 'Veg',
     image: 'assets/images/loaded-nachos.jpg',
     prepMins: 9,
     addons: ['cheese'],
-    featured: false,
-    badge: 'Shareable'
+    featured: false
   },
   {
     id: 'zuzuki-crunch-burger',
     name: 'Zuzuki Crunch Burger',
     nameHi: 'ज़ुज़ुकी क्रंच बर्गर',
-    desc: 'Crispy herb patty, smoked chipotle mayo, shredded lettuce and toasted sesame brioche.',
-    descHi: 'क्रिस्पी पैटी, स्मोक्ड हाउस सॉस और टोस्टेड ब्रियोश बन।',
+    desc: 'Crisp vegetable patty, chipotle mayo, lettuce, and sesame bun.',
+    descHi: 'क्रिस्पी वेज पैटी, चिपोटल मेयो, लेट्यूस और टोस्टेड बन।',
     price: 280,
     category: 'comfort',
     tag: 'Veg',
     image: 'assets/images/zuzuki-crunch-burger.jpg',
     prepMins: 14,
     addons: ['cheese', 'fries'],
-    featured: true,
-    badge: 'Signature'
+    featured: true
   },
   {
     id: 'creamy-alfredo-penne',
     name: 'Creamy Alfredo Penne',
     nameHi: 'क्रीमी अल्फ्रेडो पेने',
-    desc: 'Al-dente penne coated in roasted garlic cream, cracked pepper and aged parmesan.',
-    descHi: 'रोस्टेड गार्लिक क्रीम सॉस, हर्ब्स और पार्मेज़ान में लिपटा पेने।',
+    desc: 'Penne pasta in garlic cream sauce with herbs and parmesan.',
+    descHi: 'गार्लिक क्रीम सॉस, हर्ब्स और पार्मेज़ान के साथ पेने पास्ता।',
     price: 300,
     category: 'comfort',
     tag: 'Veg',
     image: 'assets/images/creamy-alfredo-penne.jpg',
     prepMins: 15,
     addons: ['cheese'],
-    featured: false,
-    badge: 'Comfort'
+    featured: false
   },
   {
     id: 'farmhouse-pizza',
     name: 'Farmhouse Pizza',
     nameHi: 'फ़ार्महाउस पिज़्ज़ा',
-    desc: 'Hand-stretched blistered crust topped with mushroom, bell pepper, olives and fior di latte.',
-    descHi: 'हाथ से बेला गया क्रस्ट, मशरूम, शिमला मिर्च, ऑलिव और मोज़रेला।',
+    desc: 'Mushroom, bell pepper, olives, and mozzarella on thin crust.',
+    descHi: 'पतले क्रस्ट पर मशरूम, शिमला मिर्च, ऑलिव और मोज़रेला।',
     price: 340,
     category: 'comfort',
     tag: 'Veg',
     image: 'assets/images/farmhouse-pizza.jpg',
     prepMins: 16,
     addons: ['cheese'],
-    featured: true,
-    badge: 'Bestseller'
+    featured: true
   },
   {
     id: 'butter-chicken-rice-bowl',
     name: 'Butter Chicken Rice Bowl',
     nameHi: 'बटर चिकन राइस बाउल',
-    desc: 'Chargrilled chicken simmered in silky makhani gravy over fragrant jeera basmati rice.',
-    descHi: 'खुशबूदार जीरा बासमती चावल के साथ मखमली बटर चिकन।',
+    desc: 'Chicken in tomato-butter gravy served over cumin basmati rice.',
+    descHi: 'जीरा बासमती चावल के साथ टमाटर-मक्खन ग्रेवी में चिकन।',
     price: 360,
     category: 'mains',
     tag: 'Non-veg',
     image: 'assets/images/butter-chicken-rice-bowl.jpg',
     prepMins: 15,
     addons: [],
-    featured: false,
-    badge: 'Hearty'
+    featured: false
   },
   {
     id: 'teriyaki-veg-noodles',
     name: 'Teriyaki Veg Noodles',
     nameHi: 'तेरियाकी वेज नूडल्स',
-    desc: 'Wok-tossed noodles with crisp seasonal greens, toasted sesame and glossy sweet-soy glaze.',
-    descHi: 'वॉक-टॉस्ड नूडल्स, कुरकुरी सब्ज़ियाँ और ग्लॉसी तेरियाकी ग्लेज़।',
+    desc: 'Wok-tossed noodles with vegetables, sesame, and sweet-soy glaze.',
+    descHi: 'सब्ज़ियों, तिल और स्वीट-सॉय ग्लेज़ के साथ वॉक नूडल्स।',
     price: 260,
     category: 'mains',
     tag: 'Veg',
     image: 'assets/images/teriyaki-veg-noodles.jpg',
     prepMins: 13,
     addons: [],
-    featured: false,
-    badge: 'Wok'
+    featured: false
   },
   {
     id: 'grilled-fish-wedges',
     name: 'Grilled Fish & Wedges',
     nameHi: 'ग्रिल्ड फ़िश एंड वेजेज़',
-    desc: 'Pan-seared lemon-herb fillet served with crispy paprika wedges and tartar dip.',
-    descHi: 'लेमन-हर्ब ग्रिल्ड फ़िश और क्रिस्पी मसालेदार पोटैटो वेजेज़।',
+    desc: 'Pan-seared lemon-herb fish fillet with spiced potato wedges.',
+    descHi: 'लेमन-हर्ब फ़िश फ़िले और मसालेदार पोटैटो वेजेज़।',
     price: 380,
     category: 'mains',
     tag: 'Non-veg',
     image: 'assets/images/grilled-fish-wedges.jpg',
     prepMins: 18,
     addons: ['fries'],
-    featured: false,
-    badge: 'Chef Pick'
+    featured: false
   },
   {
     id: 'warm-brownie-sundae',
     name: 'Warm Brownie Sundae',
     nameHi: 'वार्म ब्राउनी संडे',
-    desc: 'Fudgy dark chocolate brownie topped with bean vanilla ice cream and hot ganache.',
-    descHi: 'फ़जी डार्क चॉकलेट ब्राउनी, वनीला आइसक्रीम और हॉट चॉकलेट ड्रिज़ल।',
+    desc: 'Warm chocolate brownie, vanilla ice cream, and chocolate sauce.',
+    descHi: 'गर्म चॉकलेट ब्राउनी, वनीला आइसक्रीम और चॉकलेट सॉस।',
     price: 220,
     category: 'desserts',
     tag: 'Egg',
     image: 'assets/images/warm-brownie-sundae.jpg',
     prepMins: 7,
     addons: ['scoop'],
-    featured: true,
-    badge: 'Must Try'
+    featured: false
   },
   {
     id: 'churro-bites',
     name: 'Churro Bites',
     nameHi: 'चुरो बाइट्स',
-    desc: 'Warm crisp pastry bites rolled in cinnamon sugar with velvety dark chocolate dip.',
-    descHi: 'दालचीनी शक्कर में लिपटे क्रिस्पी चुरो और हॉट चॉकलेट डिप।',
+    desc: 'Cinnamon-sugar pastry bites with warm chocolate dip.',
+    descHi: 'दालचीनी शक्कर वाले चुरो और गर्म चॉकलेट डिप।',
     price: 200,
     category: 'desserts',
     tag: 'Egg',
     image: 'assets/images/churro-bites.jpg',
     prepMins: 8,
     addons: ['scoop'],
-    featured: false,
-    badge: 'Sweet'
+    featured: false
   },
   {
     id: 'mango-cheesecake-jar',
     name: 'Mango Cheesecake Jar',
     nameHi: 'मैंगो चीज़केक जार',
-    desc: 'Layered Alphonso mango compote, whipped mascarpone cream and buttery biscuit crumble.',
-    descHi: 'अलफ़ोंसो आम की परत, क्रीमी चीज़केक और बटरी बिस्किट बेस।',
+    desc: 'Layered mango compote, cream cheese, and biscuit base.',
+    descHi: 'आम की परत, क्रीम चीज़ और बिस्किट बेस।',
     price: 180,
     category: 'desserts',
     tag: 'Egg',
     image: 'assets/images/mango-cheesecake-jar.jpg',
     prepMins: 3,
     addons: [],
-    featured: true,
-    badge: 'Seasonal'
+    featured: false
   }
 ];
 
 export const MENU_BY_ID = new Map(MENU.map((item) => [item.id, item]));
 
 export const COUPONS = {
-  BREW10: { percent: 10, minSubtotal: 200, label: '10% off orders above ₹200' },
-  FIRSTCUP: { flat: 50, minSubtotal: 150, label: '₹50 off your first cup' }
+  BREW10: { percent: 10, minSubtotal: 200, label: '10% off orders above ₹200', labelHi: '₹200+ के ऑर्डर पर 10% छूट' },
+  FIRSTCUP: { flat: 50, minSubtotal: 150, label: '₹50 off orders above ₹150', labelHi: '₹150+ के ऑर्डर पर ₹50 छूट' }
 };
 
-export const INITIAL_REVIEWS = [
-  {
-    id: 'rev-seed-1',
-    name: 'Ananya R.',
-    rating: 5,
-    dish: 'Cappuccino',
-    comment: 'Silkiest microfoam in the neighbourhood and the sunlight through the corner window is unbeatable.',
-    createdAt: '2026-10-12T09:15:00.000Z',
-    verified: true
-  },
-  {
-    id: 'rev-seed-2',
-    name: 'Rohan M.',
-    rating: 5,
-    dish: 'Warm Brownie Sundae',
-    comment: 'Came for a quick chai, stayed two hours for the crunch burger and warm brownie sundae. Instant regular.',
-    createdAt: '2026-10-18T16:40:00.000Z',
-    verified: true
-  },
-  {
-    id: 'rev-seed-3',
-    name: 'Meera & Kabir',
-    rating: 5,
-    dish: 'Paneer Tikka Tacos',
-    comment: 'Calm playlist, fast WhatsApp pickup ordering, and the paneer tikka tacos actually pack real smoky punch.',
-    createdAt: '2026-10-21T13:05:00.000Z',
-    verified: true
-  }
-];
+// No fabricated reviews: starts honestly empty until real guests submit via /api/reviews.
+export const INITIAL_REVIEWS = [];

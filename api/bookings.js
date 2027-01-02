@@ -92,7 +92,7 @@ export async function POST(request) {
     guests,
     seating,
     note: note || null,
-    whatsappUrl: waUrl(waMsg),
+    whatsappUrl: CAFE.wa ? waUrl(waMsg) : null,
     createdAt: new Date().toISOString()
   };
 

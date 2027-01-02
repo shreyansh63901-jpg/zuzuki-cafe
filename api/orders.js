@@ -143,7 +143,7 @@ export async function POST(request) {
     gst,
     total,
     estMins,
-    whatsappUrl: waUrl(waMessage),
+    whatsappUrl: CAFE.wa ? waUrl(waMessage) : null,
     createdAt: new Date().toISOString()
   };
 
