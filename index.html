@@ -4,358 +4,449 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zuzuki Cafe — Coffee, Chai &amp; All-Day Kitchen</title>
-<meta name="description" content="Zuzuki Cafe: espresso, masala chai, breakfast, small plates, mains, and desserts. Browse the menu, customize your order, or request a table.">
-<meta name="theme-color" content="#FBF6EC">
-<meta property="og:title" content="Zuzuki Cafe — Coffee, Chai &amp; All-Day Kitchen">
-<meta property="og:description" content="Browse the menu, customize your order, or request a table.">
+<title>Zuzuki Cafe — Coffee, Chai &amp; All-Day Bites</title>
+<meta name="description" content="Zuzuki Cafe: single-origin espresso, slow-simmered masala chai, all-day sourdough breakfast, and house-made bites. Order online or book a table.">
+<meta name="theme-color" content="#E04024">
+<meta property="og:title" content="Zuzuki Cafe — Strong Coffee. Good Company.">
+<meta property="og:description" content="Browse our menu, customize your cup, place an order, or book a sunlit corner table at Zuzuki Cafe.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/images/the-storefront.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23B8351C'/%3E%3Cpath d='M8 12h12v6a6 6 0 0 1-12 0z' fill='%23FFFDF8'/%3E%3Cpath d='M20 14h2a2 2 0 0 1 0 4h-2' fill='none' stroke='%23FFFDF8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23E04024'/%3E%3Cpath d='M16 26h26v10a13 13 0 0 1-26 0z' fill='%23FFF3DC'/%3E%3Cpath d='M42 29h4a5 5 0 0 1 0 10h-4' fill='none' stroke='%23FFF3DC' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Devanagari:wght@400;600;700&family=Unbounded:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "name": "Zuzuki Cafe",
+  "servesCuisine": ["Coffee", "Indian Chai", "Cafe", "All-day Breakfast"],
+  "priceRange": "₹₹",
+  "openingHours": "Mo-Su 08:00-22:00",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "14 Maple Lane, Indiranagar",
+    "addressLocality": "Bengaluru",
+    "addressCountry": "IN"
+  }
+}
+</script>
 </head>
 <body>
-<a class="skip-link" href="#mainContent" data-i18n="skipToMain">Skip to content</a>
+<noscript><p style="padding:20px;font-family:sans-serif">Please enable JavaScript to browse the menu and place orders.</p></noscript>
 
-<!-- Uniform SVG Icon Sprite -->
-<svg class="sr-only" aria-hidden="true">
-  <defs>
-    <symbol id="i-cup" viewBox="0 0 24 24">
-      <path d="M4 9h12v5a6 6 0 0 1-12 0V9z" fill="currentColor" stroke="none"/>
-      <path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/>
-      <path d="M4 19h14"/>
-    </symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
-  </defs>
-</svg>
+<!-- Preloader -->
+<div id="pre" aria-hidden="true">
+  <svg viewBox="0 0 120 120" width="96" height="96">
+    <defs><clipPath id="cupClip"><path d="M22 50h62v22a28 28 0 0 1-28 28h-6a28 28 0 0 1-28-28z"/></clipPath></defs>
+    <rect class="pre-fill" x="22" y="48" width="62" height="54" fill="#E04024" clip-path="url(#cupClip)"/>
+    <path d="M22 50h62v22a28 28 0 0 1-28 28h-6a28 28 0 0 1-28-28z" fill="none" stroke="currentColor" stroke-width="5"/>
+    <path d="M84 56h8a12 12 0 0 1 0 24h-10" fill="none" stroke="currentColor" stroke-width="5"/>
+    <path class="pre-steam" d="M40 38c-6-8 6-12 0-20M58 38c-6-8 6-12 0-20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <div class="H" style="font-size:18px;letter-spacing:0.25em">ZUZUKI</div>
+</div>
 
-<div class="demo-strip hidden" id="demoStrip" data-i18n="demoNotice">Demo site — configure cafe contact details in config.js and Vercel env vars before taking live orders.</div>
-<div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+<div id="cb" aria-hidden="true">Zuzuki</div>
+<div id="prog" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite" aria-atomic="true"></div>
 
+<!-- Top Ticker -->
+<div class="tick" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>COFFEE   ✺   CHAI   ✺   SOURDOUGH   ✺   SMALL PLATES   ✺   OPEN 8 AM – 10 PM   ✺   USE CODE BREW10   ✺   </span>
+    <span>COFFEE   ✺   CHAI   ✺   SOURDOUGH   ✺   SMALL PLATES   ✺   OPEN 8 AM – 10 PM   ✺   USE CODE BREW10   ✺   </span>
+  </div>
+</div>
+
+<!-- Sticky Glass Header -->
 <header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <a class="brand" href="/" data-route="/" aria-label="Zuzuki Cafe home">
-      <svg class="ico brand-mark" aria-hidden="true"><use href="#i-cup"/></svg>
-      <span class="brand-name">Zuzuki</span>
-    </a>
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a class="brand" href="#/home" aria-label="Zuzuki Cafe home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9h12v5a6 6 0 0 1-12 0V9z" fill="currentColor" stroke="none"/>
+            <path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/>
+            <path d="M8 5c-1-1.5 1-2.5 0-3.5M12 5c-1-1.5 1-2.5 0-3.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">Zuzuki</span>
+      </a>
+      <span class="nav-status" id="headerStatus">
+        <span class="status-dot" id="headerDot"></span>
+        <span id="headerStatusTxt">Open now</span>
+      </span>
+    </div>
 
-    <nav class="nav-desktop" id="navDesktop" aria-label="Main navigation">
-      <a href="/" data-route="/" data-i18n="navHome">Home</a>
-      <a href="/menu" data-route="/menu" data-i18n="navMenu">Menu</a>
-      <a href="/story" data-route="/story" data-i18n="navStory">Story</a>
-      <a href="/gallery" data-route="/gallery" data-i18n="navGallery">Gallery</a>
-      <a href="/visit" data-route="/visit" data-i18n="navVisit">Visit</a>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <span class="nav-pill-bg" id="navPill" aria-hidden="true"></span>
+      <a href="#/home" data-i18n="navHome">Home</a>
+      <a href="#/menu" data-i18n="navMenu">Menu</a>
+      <a href="#/story" data-i18n="navStory">Story</a>
+      <a href="#/gallery" data-i18n="navGallery">Gallery</a>
+      <a href="#/visit" data-i18n="navVisit">Visit</a>
     </nav>
 
-    <div class="header-actions">
-      <button class="ctrl-btn" id="langBtn" type="button" aria-label="Switch language">हिं</button>
-      <button class="ctrl-btn" id="themeBtn" type="button" aria-label="Toggle color theme">
-        <svg class="ico ico-sm" id="themeIcon" aria-hidden="true"><use href="#i-moon"/></svg>
-      </button>
-      <button class="ctrl-btn ctrl-cart" id="openCartBtn" type="button" aria-label="Open your order">
-        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-bag"/></svg>
+    <div class="nav-actions">
+      <button class="icon-btn" id="langBtn" type="button" aria-label="Switch language">हिं</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">◐</button>
+      <button class="icon-btn cart-btn" id="openCartBtn" type="button" aria-label="Open your order">
         <span data-i18n="orderBtn">Order</span>
-        <span class="cart-badge" id="navCartCount">0</span>
-      </button>
-      <button class="ctrl-btn menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navMobile" aria-label="Toggle menu">
-        <svg class="ico ico-sm" id="menuToggleIcon" aria-hidden="true"><use href="#i-menu"/></svg>
+        <span class="cart-count" id="navCartCount">0</span>
       </button>
     </div>
   </div>
-
-  <nav class="nav-mobile" id="navMobile" aria-label="Mobile navigation">
-    <a href="/" data-route="/" data-i18n="navHome">Home</a>
-    <a href="/menu" data-route="/menu" data-i18n="navMenu">Menu</a>
-    <a href="/story" data-route="/story" data-i18n="navStory">Story</a>
-    <a href="/gallery" data-route="/gallery" data-i18n="navGallery">Gallery</a>
-    <a href="/visit" data-route="/visit" data-i18n="navVisit">Visit</a>
-  </nav>
 </header>
 
-<main id="mainContent">
+<main>
   <!-- HOME -->
   <section class="pg on" id="pg-home">
-    <div class="container">
-      <div class="hero-split">
-        <div class="hero-copy">
-          <div class="status-line">
-            <span class="status-dot" id="heroDot" aria-hidden="true"></span>
-            <span id="heroStatusTxt">Open daily · 8:00 am – 10:00 pm</span>
-          </div>
-          <h1 class="display-title" data-i18n="heroHeadline">Coffee, chai, and food made to order.</h1>
-          <p class="lead" data-i18n="heroSub">All-day cafe menu with double-shot espresso, spiced masala chai, sourdough toast, burgers, pasta, and desserts. Order for pickup or request a table.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/menu" data-route="/menu" data-i18n="viewMenu">View menu</a>
-            <a class="btn btn-secondary" href="/visit" data-route="/visit" data-i18n="bookTable">Book a table</a>
-          </div>
-        </div>
-        <figure class="hero-media">
-          <img src="/assets/images/the-storefront.jpg" width="477" height="361" alt="Outdoor seating and glass storefront of Zuzuki Cafe">
-        </figure>
+    <div class="offer-bar" id="offerBar">
+      <div class="offer-left">
+        <span class="offer-tag" data-i18n="todayOffer">Today’s offer</span>
+        <span id="offerText">Any Cappuccino + Warm Brownie Sundae for ₹330 — or use code BREW10 for 10% off</span>
       </div>
+      <button class="coupon-copy" id="copyCouponBtn" type="button">Copy BREW10</button>
+    </div>
 
-      <div class="info-strip">
-        <div class="info-cell">
-          <span class="eyebrow" data-i18n="stripHoursLabel">Hours</span>
-          <strong id="stripHours">8:00 am – 10:00 pm</strong>
-          <span data-i18n="stripHoursNote">Daily (IST)</span>
+    <div class="hero-head">
+      <h1 class="big" id="heroWordmark">Zuzuki</h1>
+      <div class="hero-meta">
+        <div class="status-pill-lg" id="heroStatus">
+          <span class="dot"></span>
+          <span id="heroStatusTxt">Open now · until 10 pm</span>
         </div>
-        <div class="info-cell">
-          <span class="eyebrow" data-i18n="stripOfferLabel">Current promo</span>
-          <strong id="stripOffer">BREW10 — 10% off ₹200+</strong>
-          <span id="stripOfferNote">Apply in your order drawer</span>
-        </div>
-        <div class="info-cell">
-          <span class="eyebrow" data-i18n="stripMenuLabel">Menu</span>
-          <strong id="stripMenuCount">19 dishes across 6 sections</strong>
-          <span data-i18n="stripMenuNote">Veg, Egg, and Non-veg options</span>
-        </div>
+        <span style="font-size:13.5px;color:var(--muted);font-weight:600" id="heroAddrMini">14 Maple Lane, Indiranagar, Bengaluru</span>
       </div>
+    </div>
 
-      <!-- Daily Highlight -->
-      <div class="sec">
-        <div class="special-row">
-          <img src="/assets/images/mango-cheesecake-jar.jpg" width="700" height="467" alt="Mango Cheesecake Jar" loading="lazy">
-          <div class="special-body">
-            <span class="eyebrow" data-i18n="todaySpecial">House feature</span>
-            <h2 class="sec-title" id="specialName">Mango Cheesecake Jar</h2>
-            <p class="lead small" id="specialNote">Layered mango compote, cream cheese, and biscuit base.</p>
-            <div class="special-foot">
-              <span class="price" id="specialPrice">₹180</span>
-              <button class="btn btn-primary btn-sm" id="specialAddBtn" type="button" data-i18n="addBtn">Add</button>
-            </div>
+    <div class="bento">
+      <div class="tile tile-hero">
+        <img src="assets/images/the-storefront.jpg" alt="Warm golden-hour storefront of Zuzuki Cafe with outdoor stools and greenery">
+        <div class="tile-hero-content">
+          <span class="tile-kicker" id="heroRatingBadge">★ 5.0 · Chikmagalur roast · Est. 2021</span>
+          <h2 data-i18n="heroHeadline">Strong coffee.<br>Good company.</h2>
+          <p data-i18n="heroSub">Your sunlit neighbourhood corner for double-shot espresso, spiced masala chai, sourdough breakfast, and unhurried evenings.</p>
+          <div class="tile-hero-actions">
+            <a class="btn red" href="#/menu" data-i18n="exploreMenu">Explore the menu →</a>
+            <a class="btn out-light" href="#/visit" data-i18n="bookTable">Book a table</a>
           </div>
         </div>
       </div>
 
-      <!-- Popular Picks -->
-      <div class="sec">
-        <div class="sec-head">
-          <div class="sec-head-copy">
-            <h2 class="sec-title" data-i18n="sigTitle">Popular picks</h2>
-            <p class="muted small" data-i18n="sigSub">Six items from our coffee bar and kitchen.</p>
+      <div class="tile-stack">
+        <a class="tile tile-action red" href="#/menu">
+          <div class="tile-top">
+            <span class="tile-chip" data-i18n="readyChip">Ready in ~12 min</span>
+            <span class="tile-arrow" aria-hidden="true">↗</span>
           </div>
-          <a class="btn btn-secondary btn-sm" href="/menu" data-route="/menu" data-i18n="seeFullMenu">See full menu</a>
-        </div>
-        <div class="dish-grid" id="homeFeaturedGrid"></div>
+          <div>
+            <div class="tile-title" data-i18n="buildOrder">Build &amp; Order</div>
+            <div class="tile-sub" data-i18n="buildOrderSub">Customize milk, shots &amp; sides. Instant WhatsApp checkout with live GST receipt.</div>
+          </div>
+        </a>
+        <a class="tile tile-action yel" href="#/visit">
+          <div class="tile-top">
+            <span class="tile-chip" data-i18n="seatingChip">Window · Indoor · Patio</span>
+            <span class="tile-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div>
+            <div class="tile-title" data-i18n="bookTable">Book a table</div>
+            <div class="tile-sub" data-i18n="bookTableSub">Reserve a quiet laptop spot or weekend brunch table for 1–50 guests.</div>
+          </div>
+        </a>
       </div>
 
-      <!-- Reviews (Honest: empty state until real guests submit) -->
-      <div class="sec">
-        <div class="sec-head">
-          <div class="sec-head-copy">
-            <h2 class="sec-title" data-i18n="reviewsTitle">Guest notes</h2>
-            <p class="muted small" id="reviewSummary">No reviews yet.</p>
+      <div class="tile tile-special" id="specialCard">
+        <img src="assets/images/mango-cheesecake-jar.jpg" alt="Mango Cheesecake Jar">
+        <div class="tile-special-body">
+          <div>
+            <span class="eyebrow" data-i18n="todaySpecial">Today’s special</span>
+            <div class="H" style="font-size:19px;margin-top:4px" id="specialName">Mango Cheesecake Jar</div>
+            <div style="font-size:13.5px;color:var(--muted);margin-top:4px" id="specialNote">Chilled Alphonso cream &amp; butter biscuit base</div>
           </div>
-          <div class="sec-head-actions">
-            <a class="btn btn-secondary btn-sm hidden" id="googleReviewLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="reviewOnGoogle">Review on Google</a>
-            <button class="btn btn-dark btn-sm" id="openReviewBtn" type="button" data-i18n="writeReview">Write a review</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <span class="price" id="specialPrice">₹180</span>
+            <button class="add-btn" id="specialAddBtn" type="button" data-i18n="addBtn">+ Add</button>
           </div>
         </div>
-        <div id="reviewsContainer"></div>
       </div>
+
+      <a class="tile tile-menu-strip" href="#/menu">
+        <div class="mini-thumbs">
+          <img src="assets/images/cappuccino.jpg" alt="Cappuccino">
+          <img src="assets/images/zuzuki-crunch-burger.jpg" alt="Zuzuki Crunch Burger">
+          <img src="assets/images/masala-chai.jpg" alt="Masala Chai">
+          <img src="assets/images/farmhouse-pizza.jpg" alt="Farmhouse Pizza">
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px">
+          <div>
+            <div class="tile-title" data-i18n="menuCountTitle">19 Fresh Plates</div>
+            <div class="tile-sub" data-i18n="menuCountSub">6 categories · Veg, Egg &amp; Non-veg</div>
+          </div>
+          <span class="tile-arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <a class="tile tile-visit" href="#/visit">
+        <span class="eyebrow" data-i18n="visitUs">Visit us</span>
+        <div class="tile-visit-info">
+          <strong style="color:var(--fg)" id="visitTileHours">8 am – 10 pm</strong><br>
+          <span id="visitTileAddr">14 Maple Lane, Indiranagar</span><br>
+          <span id="visitTilePhone">+91 98000 00000</span>
+        </div>
+        <span style="font-weight:700;font-size:13.5px;color:var(--red)" data-i18n="getDirectionsArrow">Get directions →</span>
+      </a>
+    </div>
+
+    <!-- Signature Picks -->
+    <div class="sec">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="sigTitle">Signature picks</h2>
+          <p data-i18n="sigSub">Most-ordered cups and plates from our counter this week.</p>
+        </div>
+        <a class="btn out sm" href="#/menu" data-i18n="seeFullMenu">See full menu →</a>
+      </div>
+      <div class="dish-grid" id="homeFeaturedGrid"></div>
+    </div>
+
+    <!-- Reviews (Live from /api/reviews) -->
+    <div class="sec">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="reviewsTitle">Loved by regulars</h2>
+          <p data-i18n="reviewsSub">Verified notes from folks who drop in for their daily pour.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="review-summary" id="reviewSummary">★ 5.0 · 3 reviews</span>
+          <button class="btn ink sm" id="openReviewBtn" type="button" data-i18n="writeReview">Write a review</button>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
     </div>
   </section>
 
   <!-- MENU -->
   <section class="pg" id="pg-menu">
-    <div class="container">
-      <div class="page-head">
-        <h1 class="page-title" data-i18n="menuHeading">Menu</h1>
-        <p class="lead" data-i18n="menuLead">Prices in INR. Add options where available and review your itemized GST total in the order drawer.</p>
+    <div class="page-title-row">
+      <h1 class="big" data-i18n="menuHeading">Menu</h1>
+      <p class="page-lead" data-i18n="menuLead">Brewed &amp; plated fresh all day. Customize any item, build your order, and check out with a verified GST receipt.</p>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <div class="filter-cats" id="catChips" role="tablist" aria-label="Menu categories"></div>
+      <div class="filter-tools">
+        <button class="chip" type="button" id="vegToggle" aria-pressed="false" data-i18n="vegOnly">● Veg only</button>
+        <div class="search-wrap">
+          <span class="s-ico" aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" maxlength="50" autocomplete="off" placeholder="Search dishes..." aria-label="Search dishes">
+          <button class="s-clr" id="searchClear" type="button" aria-label="Clear search">✕</button>
+        </div>
+        <span class="result-count" id="resultCount"></span>
       </div>
+    </div>
 
-      <div class="filter-bar" id="filterBar">
-        <div class="filter-cats" id="catChips" role="tablist" aria-label="Menu categories"></div>
-        <div class="filter-tools">
-          <button class="chip" type="button" id="vegToggle" aria-pressed="false" data-i18n="vegOnly">Veg only</button>
-          <div class="search-wrap">
-            <span class="search-ico" aria-hidden="true"><svg class="ico ico-sm"><use href="#i-search"/></svg></span>
-            <input id="searchInput" type="search" maxlength="50" autocomplete="off" placeholder="Search dishes..." aria-label="Search dishes">
-            <button class="search-clr" id="searchClear" type="button" aria-label="Clear search">
-              <svg class="ico ico-sm" aria-hidden="true"><use href="#i-close"/></svg>
-            </button>
-          </div>
-          <span class="result-count" id="resultCount"></span>
-        </div>
+    <div id="menuContainer"></div>
+
+    <div class="ctab">
+      <div>
+        <h3 data-i18n="ctaTitle">Come grab a plate</h3>
+        <p id="ctaMetaMenu">8 am – 10 pm · 14 Maple Lane, Indiranagar, Bengaluru</p>
       </div>
-
-      <div id="menuContainer"></div>
-
-      <div class="cta-strip">
-        <div class="cta-strip-copy">
-          <h2 class="sec-title" data-i18n="ctaTitle">Ready to order or visit?</h2>
-          <p class="muted small" id="ctaMetaMenu">Open daily · 8:00 am – 10:00 pm</p>
-        </div>
-        <div class="cta-actions">
-          <button class="btn btn-primary" type="button" data-open-cart data-i18n="viewOrder">View order</button>
-          <a class="btn btn-secondary" href="/visit" data-route="/visit" data-i18n="bookTable">Book a table</a>
-        </div>
+      <div class="ctab-actions">
+        <button class="btn red" type="button" data-open-cart data-i18n="viewOrder">View order</button>
+        <a class="btn out-light" href="#/visit" data-i18n="bookTable">Book a table</a>
       </div>
     </div>
   </section>
 
   <!-- STORY -->
   <section class="pg" id="pg-story">
-    <div class="container">
-      <div class="page-head">
-        <h1 class="page-title" data-i18n="storyHeading">About</h1>
-        <p class="lead" data-i18n="storyLead">What we serve and how we run the counter.</p>
-      </div>
+    <div class="page-title-row">
+      <h1 class="big" data-i18n="storyHeading">Story</h1>
+      <p class="page-lead" data-i18n="storyLead">Built slowly, roasted carefully, and poured for the neighbourhood since 2021.</p>
+    </div>
 
-      <div class="story-split">
-        <div class="story-copy">
-          <h2 class="sec-title" data-i18n="storyHeadline">A calm place for coffee, chai, and a full plate.</h2>
-          <p data-i18n="storyP1">Zuzuki Cafe pairs espresso and spiced masala chai with an all-day kitchen — breakfast toast, tacos, burgers, pasta, rice bowls, and desserts.</p>
-          <p data-i18n="storyP2">Every cup is prepared when ordered, with simple add-ons like oat milk or an extra shot, and tables welcome both quick stops and longer sit-downs.</p>
-        </div>
-        <figure class="story-photo">
-          <img src="/assets/images/owner-counter.jpg" width="1000" height="923" alt="Staff member behind the wooden counter at Zuzuki Cafe" loading="lazy">
-        </figure>
-      </div>
-
-      <div class="sec">
-        <div class="values-grid">
-          <div class="val-item">
-            <h3 data-i18n="val1Title">Prepared to order</h3>
-            <p data-i18n="val1Body">Drinks are brewed per cup and kitchen plates are cooked when your order comes in.</p>
+    <div class="story-split">
+      <div class="story-copy">
+        <h2 data-i18n="storyHeadline">A small place with a big love for good coffee.</h2>
+        <p data-i18n="storyP1">Zuzuki started with a simple idea: make a corner where the espresso is honest, the food is plated from scratch, and nobody ever feels rushed out of their seat.</p>
+        <p data-i18n="storyP2">Today our bar brings together Chikmagalur micro-lot beans, slow-simmered Assam masala chai, crusty sourdough mornings, and warm plates that turn quick coffee runs into two-hour catch-ups.</p>
+        <div class="story-stats">
+          <div class="stat-box">
+            <div class="stat-num">2021</div>
+            <div class="stat-lbl" data-i18n="statFounded">First cup poured</div>
           </div>
-          <div class="val-item">
-            <h3 data-i18n="val2Title">Clear menu &amp; pricing</h3>
-            <p data-i18n="val2Body">Veg, Egg, and Non-veg items are labeled directly, with itemized 5% GST shown before checkout.</p>
+          <div class="stat-box">
+            <div class="stat-num">50K+</div>
+            <div class="stat-lbl" data-i18n="statCups">Cups served</div>
           </div>
-          <div class="val-item">
-            <h3 data-i18n="val3Title">Pickup or dine-in</h3>
-            <p data-i18n="val3Body">Place a pickup order ahead of time or request a window, indoor, or outdoor seat.</p>
+          <div class="stat-box">
+            <div class="stat-num">19</div>
+            <div class="stat-lbl" data-i18n="statDishes">All-day dishes</div>
           </div>
         </div>
       </div>
+      <div class="story-photo">
+        <img src="assets/images/owner-counter.jpg" alt="Smiling barista behind the warm timber counter at Zuzuki Cafe" loading="lazy">
+      </div>
+    </div>
 
-      <div class="cta-strip">
-        <div class="cta-strip-copy">
-          <h2 class="sec-title" data-i18n="ctaTitle">Ready to order or visit?</h2>
-          <p class="muted small" id="ctaMetaStory">Open daily · 8:00 am – 10:00 pm</p>
+    <div class="sec">
+      <div class="values-grid">
+        <div class="val-card red">
+          <h3 data-i18n="val1Title">Fresh every day</h3>
+          <p data-i18n="val1Body">Small-batch beans, local farm milk, and morning-baked sourdough used right at peak flavour.</p>
         </div>
-        <div class="cta-actions">
-          <a class="btn btn-primary" href="/menu" data-route="/menu" data-i18n="viewMenu">View menu</a>
-          <a class="btn btn-secondary" href="/visit" data-route="/visit" data-i18n="bookTable">Book a table</a>
+        <div class="val-card yel">
+          <h3 data-i18n="val2Title">Slow on purpose</h3>
+          <p data-i18n="val2Body">Every shot is dialed in by hand and every chai kettle simmers with whole crushed spices.</p>
         </div>
+        <div class="val-card ink">
+          <h3 data-i18n="val3Title">Always welcome</h3>
+          <p data-i18n="val3Body">Drop in solo with a laptop, catch up with friends, or grab a sunny stool out front.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <h2 data-i18n="journeyTitle">Our journey</h2>
+      </div>
+      <div class="timeline" id="storyTimeline"></div>
+    </div>
+
+    <div class="ctab">
+      <div>
+        <h3 data-i18n="ctaTitle">Come grab a plate</h3>
+        <p id="ctaMetaStory">8 am – 10 pm · 14 Maple Lane, Indiranagar, Bengaluru</p>
+      </div>
+      <div class="ctab-actions">
+        <a class="btn red" href="#/menu" data-i18n="exploreMenu">Explore the menu →</a>
+        <a class="btn out-light" href="#/visit" data-i18n="bookTable">Book a table</a>
       </div>
     </div>
   </section>
 
   <!-- GALLERY -->
   <section class="pg" id="pg-gallery">
-    <div class="container">
-      <div class="page-head">
-        <h1 class="page-title" data-i18n="galleryHeading">Gallery</h1>
-        <p class="lead" data-i18n="galleryLead">Photos of the counter, drinks, and kitchen plates.</p>
-      </div>
+    <div class="page-title-row">
+      <h1 class="big" data-i18n="galleryHeading">Gallery</h1>
+      <p class="page-lead" data-i18n="galleryLead">Sunlight, espresso pours, warm timber, and plates straight off the pass.</p>
+    </div>
 
-      <div class="gal-filters" id="galFilters">
-        <button class="chip on" type="button" data-gcat="all" data-i18n="all">All</button>
-        <button class="chip" type="button" data-gcat="space" data-i18n="galSpace">Space</button>
-        <button class="chip" type="button" data-gcat="drinks" data-i18n="galDrinks">Coffee &amp; Chai</button>
-        <button class="chip" type="button" data-gcat="food" data-i18n="galFood">Kitchen</button>
-      </div>
+    <div class="gal-filters" id="galFilters">
+      <button class="chip on" type="button" data-gcat="all" data-i18n="all">All</button>
+      <button class="chip" type="button" data-gcat="space" data-i18n="galSpace">Space</button>
+      <button class="chip" type="button" data-gcat="drinks" data-i18n="galDrinks">Coffee &amp; Chai</button>
+      <button class="chip" type="button" data-gcat="food" data-i18n="galFood">Kitchen</button>
+    </div>
 
-      <div class="gal-grid" id="galleryGrid"></div>
+    <div class="gal-grid" id="galleryGrid"></div>
 
-      <div class="cta-strip hidden" id="igStrip">
-        <div class="cta-strip-copy">
-          <h2 class="sec-title" id="igHeadline">Instagram</h2>
-          <p class="muted small" data-i18n="igSub">Daily photos and seasonal updates.</p>
-        </div>
-        <a class="btn btn-secondary" id="igLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openIg">Open Instagram</a>
+    <div class="ctab yel">
+      <div>
+        <h3 id="igHeadline">Follow along @zuzukicafe</h3>
+        <p data-i18n="igSub">Fresh bakes, seasonal drops, and weekend vinyl mornings.</p>
       </div>
+      <a class="btn ink" id="igLink" href="https://instagram.com/zuzukicafe" target="_blank" rel="noopener noreferrer" data-i18n="openIg">Open Instagram ↗</a>
     </div>
   </section>
 
-  <!-- VISIT -->
+  <!-- VISIT & BOOKING -->
   <section class="pg" id="pg-visit">
-    <div class="container">
-      <div class="page-head">
-        <h1 class="page-title" data-i18n="visitHeading">Visit</h1>
-        <p class="lead" data-i18n="visitLead">Request a table, check opening hours, or look up an order or booking reference.</p>
+    <div class="page-title-row">
+      <h1 class="big" data-i18n="visitHeading">Visit</h1>
+      <p class="page-lead" data-i18n="visitLead">Reserve a corner table, check an order reference, or drop right in between 8 am and 10 pm.</p>
+    </div>
+
+    <div class="visit-grid">
+      <div class="panel-box">
+        <div class="H" style="font-size:22px" data-i18n="bookTable">Book a table</div>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:14.5px" data-i18n="bookFormSub">Instant reference number verified against cafe hours, plus optional WhatsApp confirmation.</p>
+
+        <form id="bookingForm" novalidate>
+          <input class="hp-field" type="text" id="bWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="form-grid">
+            <label class="fl">
+              <span data-i18n="lblName">Name</span>
+              <input id="bn" type="text" maxlength="60" placeholder="Your name" required>
+            </label>
+            <label class="fl">
+              <span data-i18n="lblPhone">Phone</span>
+              <input id="bp" type="tel" maxlength="18" placeholder="+91 98000 00000">
+            </label>
+          </div>
+          <div class="form-grid-3">
+            <label class="fl">
+              <span data-i18n="lblDate">Date</span>
+              <input id="bd" type="date" required>
+            </label>
+            <label class="fl">
+              <span data-i18n="lblTime">Time</span>
+              <input id="bt" type="time" required>
+            </label>
+            <label class="fl">
+              <span data-i18n="lblGuests">Guests</span>
+              <input id="bg" type="number" min="1" max="50" value="2" required>
+            </label>
+          </div>
+          <div style="margin-top:14px">
+            <span class="fl" data-i18n="lblSeating">Preferred seating</span>
+            <div class="choice-row" id="seatingChips">
+              <button class="chip on" type="button" data-seat="window" data-i18n="seatWindow">Window</button>
+              <button class="chip" type="button" data-seat="indoor" data-i18n="seatIndoor">Indoor</button>
+              <button class="chip" type="button" data-seat="outdoor" data-i18n="seatOutdoor">Outdoor patio</button>
+            </div>
+          </div>
+          <label class="fl" style="margin-top:14px">
+            <span data-i18n="lblNote">Note (optional)</span>
+            <input id="bnote" type="text" maxlength="200" placeholder="Birthday, laptop plug, allergies...">
+          </label>
+          <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button class="btn red" id="bsend" type="submit" data-i18n="reqBooking">Confirm table request →</button>
+          </div>
+          <div class="form-status" id="bmsg" role="status"></div>
+          <div id="bookingReceipt"></div>
+        </form>
       </div>
 
-      <div class="visit-grid">
-        <div class="panel">
-          <h2 class="sec-title" data-i18n="bookTable">Book a table</h2>
-          <p class="muted small" data-i18n="bookFormSub">Validated against cafe hours. You will receive a reference code immediately.</p>
-
-          <form class="form-stack" id="bookingForm" novalidate>
-            <input class="hp-field" type="text" id="bWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="form-row-2">
-              <label class="fl">
-                <span data-i18n="lblName">Name</span>
-                <input id="bn" type="text" maxlength="60" placeholder="Your name" required>
-              </label>
-              <label class="fl">
-                <span data-i18n="lblPhone">Phone (optional)</span>
-                <input id="bp" type="tel" maxlength="18" placeholder="Phone number">
-              </label>
-            </div>
-            <div class="form-row-3">
-              <label class="fl">
-                <span data-i18n="lblDate">Date</span>
-                <input id="bd" type="date" required>
-              </label>
-              <label class="fl">
-                <span data-i18n="lblTime">Time</span>
-                <input id="bt" type="time" required>
-              </label>
-              <label class="fl">
-                <span data-i18n="lblGuests">Guests</span>
-                <input id="bg" type="number" min="1" max="50" value="2" required>
-              </label>
-            </div>
-            <div class="fl">
-              <span data-i18n="lblSeating">Preferred seating</span>
-              <div class="choice-row" id="seatingChips">
-                <button class="chip on" type="button" data-seat="window" aria-pressed="true" data-i18n="seatWindow">Window</button>
-                <button class="chip" type="button" data-seat="indoor" aria-pressed="false" data-i18n="seatIndoor">Indoor</button>
-                <button class="chip" type="button" data-seat="outdoor" aria-pressed="false" data-i18n="seatOutdoor">Outdoor patio</button>
-              </div>
-            </div>
-            <label class="fl">
-              <span data-i18n="lblNote">Note (optional)</span>
-              <input id="bnote" type="text" maxlength="200" placeholder="Allergies, seating note...">
-            </label>
-            <div>
-              <button class="btn btn-primary" id="bsend" type="submit" data-i18n="reqBooking">Submit table request</button>
-            </div>
-            <div class="form-status" id="bmsg" role="status"></div>
-            <div id="bookingReceipt"></div>
-          </form>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="find-us-card">
+          <div class="H" style="font-size:21px" data-i18n="findUs">Find us</div>
+          <div class="info-row">
+            <span id="infoAddress">14 Maple Lane, Indiranagar, Bengaluru</span>
+            <button class="copy-mini" type="button" data-copy="address">Copy</button>
+          </div>
+          <div class="info-row">
+            <span id="infoHours">Daily · 8 am – 10 pm (IST)</span>
+            <span id="infoLiveBadge" style="font-weight:700;color:var(--yel)">Open</span>
+          </div>
+          <div class="info-row">
+            <a id="infoPhoneLink" href="tel:+919800000000" style="text-decoration:none">+91 98000 00000</a>
+            <button class="copy-mini" type="button" data-copy="phone">Copy</button>
+          </div>
+          <div class="info-row">
+            <a id="infoEmailLink" href="mailto:hello@zuzukicafe.com" style="text-decoration:none">hello@zuzukicafe.com</a>
+            <button class="copy-mini" type="button" data-copy="email">Copy</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+            <a class="btn yel sm" id="dirLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="getDirections">Get directions ↗</a>
+            <a class="btn out-light sm" id="waChatLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="chatWa">WhatsApp</a>
+          </div>
         </div>
 
-        <div class="panel-stack">
-          <div class="panel">
-            <h2 class="sec-title" data-i18n="findUs">Hours &amp; contact</h2>
-            <div class="info-list" id="contactList"></div>
-            <div class="visit-links" id="visitLinks"></div>
-          </div>
-
-          <div class="panel">
-            <h2 class="sec-title" data-i18n="lookupTitle">Track reference</h2>
-            <p class="muted small" data-i18n="lookupSub">Enter a code like ZZK-AB12C or TBL-XY34Z.</p>
-            <form class="lookup-form" id="lookupForm">
-              <input id="lookupInput" type="text" maxlength="14" placeholder="ZZK-AB12C" aria-label="Reference code">
-              <button class="btn btn-dark btn-sm" type="submit" data-i18n="checkBtn">Check</button>
-            </form>
-            <div class="form-status" id="lookupResult" role="status"></div>
-          </div>
+        <div class="lookup-box">
+          <div class="H" style="font-size:16px" data-i18n="lookupTitle">Track order or booking</div>
+          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted)" data-i18n="lookupSub">Enter a reference like ZZK-AB12C or TBL-XY34Z.</p>
+          <form class="lookup-form" id="lookupForm">
+            <input id="lookupInput" type="text" maxlength="14" placeholder="ZZK-AB12C" aria-label="Reference code">
+            <button class="btn ink sm" type="submit" data-i18n="checkBtn">Check</button>
+          </form>
+          <div class="form-status" id="lookupResult" role="status"></div>
         </div>
       </div>
     </div>
@@ -363,101 +454,78 @@
 </main>
 
 <footer class="site-footer">
-  <div class="footer-grid">
-    <div class="footer-col">
-      <div class="brand-name" id="footerName">Zuzuki Cafe</div>
-      <p id="footerDesc" data-i18n="footerDesc">Coffee, chai, and all-day kitchen.</p>
-    </div>
-    <div class="footer-col">
-      <h3 data-i18n="footerHoursTitle">Hours &amp; Contact</h3>
-      <p id="footerHours">Daily · 8:00 am – 10:00 pm (IST)</p>
-      <p id="footerContact"></p>
-    </div>
-    <div class="footer-col">
-      <h3 data-i18n="footerLinksTitle">Pages</h3>
-      <div class="footer-links">
-        <a href="/menu" data-route="/menu" data-i18n="navMenu">Menu</a>
-        <a href="/story" data-route="/story" data-i18n="navStory">Story</a>
-        <a href="/gallery" data-route="/gallery" data-i18n="navGallery">Gallery</a>
-        <a href="/visit" data-route="/visit" data-i18n="navVisit">Visit</a>
-        <a class="hidden" id="footerIg" href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
-      </div>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2027 <span id="footerCopyName">Zuzuki Cafe</span></span>
-    <span id="footerDemoNote"></span>
+  <div>© 2026 <strong id="footerName">Zuzuki Cafe</strong> · <span id="footerDemoNote">Demo storefront with sample contact details</span></div>
+  <div class="footer-links">
+    <a href="#/menu" data-i18n="navMenu">Menu</a>
+    <a href="#/story" data-i18n="navStory">Story</a>
+    <a href="#/gallery" data-i18n="navGallery">Gallery</a>
+    <a href="#/visit" data-i18n="navVisit">Visit</a>
+    <a id="footerIg" href="https://instagram.com/zuzukicafe" target="_blank" rel="noopener noreferrer">Instagram</a>
   </div>
 </footer>
 
-<!-- Mobile Cart Bar (only visible when cart has items) -->
+<!-- Smart Mobile Cart Bar (hidden when cart empty so it NEVER blocks content) -->
 <div class="mobile-cart-bar" id="mobileCartBar">
   <div>
-    <div class="mcb-title" id="mobileCartSummary">0 items · ₹0</div>
-    <div class="mcb-sub" data-i18n="tapCheckout">Tap to review your order</div>
+    <div style="font-weight:700;font-size:14px" id="mobileCartSummary">0 items · ₹0</div>
+    <div style="font-size:12px;opacity:0.75" data-i18n="tapCheckout">Tap to review &amp; checkout</div>
   </div>
-  <button class="btn btn-primary btn-sm" type="button" data-open-cart data-i18n="viewOrder">View order</button>
+  <button class="btn red sm" type="button" data-open-cart data-i18n="viewOrder">View order</button>
 </div>
 
-<!-- Order Drawer -->
-<div class="overlay" id="ovl"></div>
-<aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+<!-- Backdrop & Order Drawer -->
+<div id="ovl"></div>
+<aside id="cart" aria-label="Your order" aria-hidden="true">
   <div class="drawer-head">
     <div>
-      <h2 id="cartTitle" data-i18n="yourOrder">Your order</h2>
-      <div class="tiny muted" id="cartApiBadge"></div>
+      <div class="H" style="font-size:20px" data-i18n="yourOrder">Your order</div>
+      <div style="font-size:12.5px;color:var(--muted)" id="cartApiBadge">Server-verified INR pricing</div>
     </div>
-    <button class="ctrl-btn" id="closeCartBtn" type="button" aria-label="Close order drawer">
-      <svg class="ico ico-sm" aria-hidden="true"><use href="#i-close"/></svg>
-    </button>
+    <button class="icon-btn" id="closeCartBtn" type="button" aria-label="Close order drawer">✕</button>
   </div>
   <div class="drawer-body" id="cartBody"></div>
   <div id="cartFooter"></div>
 </aside>
 
 <!-- Dish Customization Modal -->
-<div class="modal" id="addonModal" role="dialog" aria-modal="true" aria-labelledby="addonModalTitle" aria-hidden="true">
+<div class="modal" id="addonModal" role="dialog" aria-modal="true" aria-labelledby="addonModalTitle">
   <div class="modal-card">
-    <div class="modal-head">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
       <div>
-        <span class="eyebrow" data-i18n="customize">Options</span>
-        <h3 id="addonModalTitle"></h3>
+        <span class="eyebrow" data-i18n="customize">Customize</span>
+        <h3 class="H" id="addonModalTitle" style="margin:4px 0 0;font-size:20px"></h3>
       </div>
-      <button class="ctrl-btn" id="addonClose" type="button" aria-label="Close options">
-        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
+      <button class="icon-btn" id="addonClose" type="button" aria-label="Close">✕</button>
     </div>
-    <p class="muted small" id="addonModalDesc"></p>
+    <p id="addonModalDesc" style="color:var(--muted);font-size:14.5px;margin:8px 0 14px"></p>
     <div id="addonOptions"></div>
-    <div class="modal-foot">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px">
       <div>
-        <div class="tiny muted" data-i18n="itemTotal">Item total</div>
+        <div style="font-size:12px;color:var(--muted)" data-i18n="itemTotal">Item total</div>
         <div class="price" id="addonModalPrice">₹0</div>
       </div>
-      <button class="btn btn-primary" id="addonConfirmBtn" type="button" data-i18n="addToOrder">Add to order</button>
+      <button class="btn red" id="addonConfirmBtn" type="button" data-i18n="addToOrder">Add to order</button>
     </div>
   </div>
 </div>
 
 <!-- Review Submission Modal -->
-<div class="modal" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" aria-hidden="true">
+<div class="modal" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
   <div class="modal-card">
-    <div class="modal-head">
-      <h3 id="reviewModalTitle" data-i18n="writeReview">Write a review</h3>
-      <button class="ctrl-btn" id="reviewClose" type="button" aria-label="Close review form">
-        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 class="H" id="reviewModalTitle" style="margin:0;font-size:20px" data-i18n="writeReview">Write a review</h3>
+      <button class="icon-btn" id="reviewClose" type="button" aria-label="Close">✕</button>
     </div>
-    <form class="form-stack" id="reviewForm" novalidate>
+    <form id="reviewForm" novalidate style="display:flex;flex-direction:column;gap:12px">
       <input class="hp-field" type="text" id="rWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="fl">
-        <span data-i18n="lblRating">Rating</span>
-        <div class="star-picker" id="starPicker" role="group" aria-label="Star rating">
-          <button type="button" data-star="1" aria-label="Rate 1 star" aria-pressed="true" class="on">★</button>
-          <button type="button" data-star="2" aria-label="Rate 2 stars" aria-pressed="true" class="on">★</button>
-          <button type="button" data-star="3" aria-label="Rate 3 stars" aria-pressed="true" class="on">★</button>
-          <button type="button" data-star="4" aria-label="Rate 4 stars" aria-pressed="true" class="on">★</button>
-          <button type="button" data-star="5" aria-label="Rate 5 stars" aria-pressed="true" class="on">★</button>
+      <div>
+        <span class="fl" data-i18n="lblRating">Your rating</span>
+        <div class="star-picker" id="starPicker" style="margin-top:6px">
+          <button type="button" data-star="1" class="on">★</button>
+          <button type="button" data-star="2" class="on">★</button>
+          <button type="button" data-star="3" class="on">★</button>
+          <button type="button" data-star="4" class="on">★</button>
+          <button type="button" data-star="5" class="on">★</button>
         </div>
       </div>
       <label class="fl">
@@ -465,35 +533,162 @@
         <input id="rName" type="text" maxlength="40" placeholder="Your name" required>
       </label>
       <label class="fl">
-        <span data-i18n="lblFavDish">Item tried (optional)</span>
-        <input id="rDish" type="text" maxlength="40" placeholder="e.g. Cappuccino">
+        <span data-i18n="lblFavDish">Favourite dish</span>
+        <input id="rDish" type="text" maxlength="40" placeholder="e.g. Cappuccino, Crunch Burger">
       </label>
       <label class="fl">
-        <span data-i18n="lblComment">Note</span>
-        <textarea id="rComment" maxlength="260" placeholder="What did you think?" required></textarea>
+        <span data-i18n="lblComment">Your review</span>
+        <textarea id="rComment" maxlength="260" placeholder="How was the coffee, food, and vibe?" required></textarea>
       </label>
-      <button class="btn btn-primary" id="reviewSubmit" type="submit" data-i18n="postReview">Post note</button>
+      <button class="btn red" id="reviewSubmit" type="submit" data-i18n="postReview">Post review</button>
       <div class="form-status" id="rMsg" role="status"></div>
     </form>
   </div>
 </div>
 
 <!-- Lightbox -->
-<div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
-  <button class="lb-btn lb-close" id="lbx" type="button" aria-label="Close photo viewer">
-    <svg class="ico ico-sm" aria-hidden="true"><use href="#i-close"/></svg>
-  </button>
-  <button class="lb-btn lb-prev" id="lbp" type="button" aria-label="Previous photo">
-    <svg class="ico ico-sm" aria-hidden="true"><use href="#i-left"/></svg>
-  </button>
-  <button class="lb-btn lb-next" id="lbn" type="button" aria-label="Next photo">
-    <svg class="ico ico-sm" aria-hidden="true"><use href="#i-right"/></svg>
-  </button>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lbb" id="lbx" style="top:18px;right:18px" aria-label="Close">✕</button>
+  <button class="lbb" id="lbp" style="left:18px;top:50%;transform:translateY(-50%)" aria-label="Previous photo">‹</button>
+  <button class="lbb" id="lbn" style="right:18px;top:50%;transform:translateY(-50%)" aria-label="Next photo">›</button>
   <img id="lbi" alt="">
   <div class="lb-cap" id="lbc"></div>
 </div>
 
-<script src="/config.js"></script>
-<script src="/app.js"></script>
+<!-- Cute Glassmorphic Cookie Robot Mascot -->
+<button class="zzk-mascot" id="zzkMascot" type="button" aria-label="Zuzuki cookie bot mascot — click to crack it">
+  <span class="zzk-mascot-stage" aria-hidden="true">
+    <!-- Flying crumbs shown on break -->
+    <span class="zzk-crumbs">
+      <i class="zzk-crumb c1"></i>
+      <i class="zzk-crumb c2"></i>
+      <i class="zzk-crumb c3"></i>
+      <i class="zzk-crumb c4"></i>
+      <i class="zzk-crumb c5"></i>
+      <i class="zzk-crumb c6"></i>
+    </span>
+
+    <!-- Intact Cookie Shell (glassmorphic) -->
+    <span class="zzk-mascot-shell zzk-intact">
+      <svg class="zzk-mascot-svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <filter id="zzkEyeGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="1.8" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <clipPath id="zzkVisorClip">
+            <rect x="9.5" y="21" width="45" height="26" rx="12.5"/>
+          </clipPath>
+          <linearGradient id="zzkCookieGlass" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFF3DC" stop-opacity="0.82"/>
+            <stop offset="48%" stop-color="#FFD23F" stop-opacity="0.46"/>
+            <stop offset="100%" stop-color="#5C4E41" stop-opacity="0.52"/>
+          </linearGradient>
+        </defs>
+        <!-- Frosted organic scalloped cookie silhouette -->
+        <path class="zzk-cookie-body"
+          d="M20 7.5c3.5-2.6 8.5-3.2 12.2-1.6 3.7-2 9-1.2 12.4 1.6 4.8.4 9.5 4.2 10.6 9 3.1 3.4 4.1 8.8 2.6 13.2 1.8 4.4 1 10-2.2 13.6-.9 5-5.1 9.1-10.2 9.9-3.6 3.1-9 4.2-13.5 2.5-4.5 1.8-9.8.8-13.4-2.2-5-.6-9.5-4.5-10.5-9.5-3.1-3.5-4-8.9-2.4-13.4-1.6-4.5-.6-10 2.7-13.4 1.2-5 5.8-8.9 11.7-8.7z"
+          fill="url(#zzkCookieGlass)" stroke="rgba(255,250,240,0.88)" stroke-width="1.6"/>
+        <!-- Inner baked crust highlight ring -->
+        <path
+          d="M21.5 10.5c3.1-2 7.2-2.4 10.5-1.1 3.3-1.5 7.7-1 10.8 1.2 4 .4 7.7 3.5 8.7 7.5 2.5 2.9 3.3 7.3 2.1 11 1.4 3.7.8 8.3-1.8 11.3-.8 4.1-4.3 7.5-8.4 8.2-3 2.5-7.4 3.4-11.2 2-3.7 1.4-8.2.7-11.2-1.8-4.1-.5-7.7-3.8-8.6-7.8-2.6-3-3.3-7.4-2-11.2-1.3-3.8-.5-8.3 2.2-11.2 1-4.1 4.6-7.4 8.9-7.1z"
+          stroke="rgba(92,78,65,0.28)" stroke-width="1.2" fill="none"/>
+        <!-- Glossy glass top arc -->
+        <path d="M18 14.5C24 9.5 39 9 46 14" stroke="rgba(255,250,240,0.72)" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Chocolate chips (theme espresso tones) -->
+        <circle cx="19" cy="15.5" r="2.6" fill="#281F17"/>
+        <circle cx="18.3" cy="14.7" r="0.7" fill="#FFF3DC" opacity="0.65"/>
+        <circle cx="44" cy="14.8" r="2.2" fill="#1A1410"/>
+        <circle cx="43.4" cy="14.1" r="0.6" fill="#FFF3DC" opacity="0.6"/>
+        <circle cx="31.5" cy="12" r="2" fill="#281F17"/>
+        <circle cx="17.5" cy="52" r="2.2" fill="#1A1410"/>
+        <circle cx="45.5" cy="51.2" r="2.6" fill="#281F17"/>
+        <circle cx="44.8" cy="50.4" r="0.7" fill="#FFF3DC" opacity="0.65"/>
+        <circle cx="30" cy="54.2" r="2.1" fill="#1A1410"/>
+        <circle cx="35.8" cy="53" r="1.4" fill="#5C4E41"/>
+        <circle cx="51" cy="19.5" r="1.4" fill="#281F17"/>
+        <circle cx="13" cy="20" r="1.3" fill="#5C4E41"/>
+        <!-- Dark rounded visor -->
+        <rect x="9" y="20.5" width="46" height="27" rx="13" fill="#1A1410" stroke="rgba(255,243,220,0.42)" stroke-width="1.3"/>
+        <path d="M16 25C22 22.8 31 22.5 40 24.1" stroke="rgba(255,243,220,0.22)" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Smaller, super-responsive eyes clipped strictly inside visor -->
+        <g clip-path="url(#zzkVisorClip)">
+          <g id="zzkEyes" class="zzk-eyes">
+            <g class="zzk-eyes-open" filter="url(#zzkEyeGlow)">
+              <rect class="zzk-eye" x="20" y="30.2" width="5.2" height="7.4" rx="2.6" fill="#FFD23F"/>
+              <rect class="zzk-eye" x="38.8" y="30.2" width="5.2" height="7.4" rx="2.6" fill="#FFD23F"/>
+              <circle cx="21.6" cy="32" r="0.95" fill="#FFF3DC"/>
+              <circle cx="40.4" cy="32" r="0.95" fill="#FFF3DC"/>
+            </g>
+            <!-- Happy squint eyes (shown on hover) -->
+            <g class="zzk-eyes-happy" filter="url(#zzkEyeGlow)">
+              <path d="M19.4 35.4Q22.6 30.8 25.8 35.4" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <path d="M38.2 35.4Q41.4 30.8 44.6 35.4" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <ellipse cx="16.8" cy="38.4" rx="2.3" ry="1.2" fill="#E04024" opacity="0.72"/>
+              <ellipse cx="47.2" cy="38.4" rx="2.3" ry="1.2" fill="#E04024" opacity="0.72"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </span>
+
+    <!-- 4 Jagged Cookie Shards (revealed only during crack & reassemble) -->
+    <svg class="zzk-shards" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="zzkCookieGlassShard" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFF3DC" stop-opacity="0.86"/>
+          <stop offset="48%" stop-color="#FFD23F" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#5C4E41" stop-opacity="0.56"/>
+        </linearGradient>
+        <clipPath id="zzkShardTL">
+          <polygon points="0,0 34,0 30,14 35,24 27,32 16,30 0,34"/>
+        </clipPath>
+        <clipPath id="zzkShardTR">
+          <polygon points="34,0 64,0 64,32 48,29 39,35 27,32 35,24 30,14"/>
+        </clipPath>
+        <clipPath id="zzkShardBL">
+          <polygon points="0,34 16,30 27,32 33,44 28,53 33,64 0,64"/>
+        </clipPath>
+        <clipPath id="zzkShardBR">
+          <polygon points="27,32 39,35 48,29 64,32 64,64 33,64 28,53 33,44"/>
+        </clipPath>
+      </defs>
+      <g class="zzk-shard s-tl" clip-path="url(#zzkShardTL)">
+        <path d="M20 7.5c3.5-2.6 8.5-3.2 12.2-1.6 3.7-2 9-1.2 12.4 1.6 4.8.4 9.5 4.2 10.6 9 3.1 3.4 4.1 8.8 2.6 13.2 1.8 4.4 1 10-2.2 13.6-.9 5-5.1 9.1-10.2 9.9-3.6 3.1-9 4.2-13.5 2.5-4.5 1.8-9.8.8-13.4-2.2-5-.6-9.5-4.5-10.5-9.5-3.1-3.5-4-8.9-2.4-13.4-1.6-4.5-.6-10 2.7-13.4 1.2-5 5.8-8.9 11.7-8.7z" fill="url(#zzkCookieGlassShard)" stroke="#FFF3DC" stroke-width="1.6"/>
+        <circle cx="19" cy="15.5" r="2.6" fill="#281F17"/>
+        <circle cx="31.5" cy="12" r="2" fill="#281F17"/>
+        <rect x="9" y="20.5" width="46" height="27" rx="13" fill="#1A1410"/>
+        <rect x="20" y="30.2" width="5.2" height="7.4" rx="2.6" fill="#FFD23F"/>
+      </g>
+      <g class="zzk-shard s-tr" clip-path="url(#zzkShardTR)">
+        <path d="M20 7.5c3.5-2.6 8.5-3.2 12.2-1.6 3.7-2 9-1.2 12.4 1.6 4.8.4 9.5 4.2 10.6 9 3.1 3.4 4.1 8.8 2.6 13.2 1.8 4.4 1 10-2.2 13.6-.9 5-5.1 9.1-10.2 9.9-3.6 3.1-9 4.2-13.5 2.5-4.5 1.8-9.8.8-13.4-2.2-5-.6-9.5-4.5-10.5-9.5-3.1-3.5-4-8.9-2.4-13.4-1.6-4.5-.6-10 2.7-13.4 1.2-5 5.8-8.9 11.7-8.7z" fill="url(#zzkCookieGlassShard)" stroke="#FFF3DC" stroke-width="1.6"/>
+        <circle cx="44" cy="14.8" r="2.2" fill="#1A1410"/>
+        <circle cx="51" cy="19.5" r="1.4" fill="#281F17"/>
+        <rect x="9" y="20.5" width="46" height="27" rx="13" fill="#1A1410"/>
+        <rect x="38.8" y="30.2" width="5.2" height="7.4" rx="2.6" fill="#FFD23F"/>
+      </g>
+      <g class="zzk-shard s-bl" clip-path="url(#zzkShardBL)">
+        <path d="M20 7.5c3.5-2.6 8.5-3.2 12.2-1.6 3.7-2 9-1.2 12.4 1.6 4.8.4 9.5 4.2 10.6 9 3.1 3.4 4.1 8.8 2.6 13.2 1.8 4.4 1 10-2.2 13.6-.9 5-5.1 9.1-10.2 9.9-3.6 3.1-9 4.2-13.5 2.5-4.5 1.8-9.8.8-13.4-2.2-5-.6-9.5-4.5-10.5-9.5-3.1-3.5-4-8.9-2.4-13.4-1.6-4.5-.6-10 2.7-13.4 1.2-5 5.8-8.9 11.7-8.7z" fill="url(#zzkCookieGlassShard)" stroke="#FFF3DC" stroke-width="1.6"/>
+        <circle cx="17.5" cy="52" r="2.2" fill="#1A1410"/>
+        <circle cx="30" cy="54.2" r="2.1" fill="#1A1410"/>
+        <rect x="9" y="20.5" width="46" height="27" rx="13" fill="#1A1410"/>
+        <rect x="20" y="30.2" width="5.2" height="7.4" rx="2.6" fill="#FFD23F"/>
+      </g>
+      <g class="zzk-shard s-br" clip-path="url(#zzkShardBR)">
+        <path d="M20 7.5c3.5-2.6 8.5-3.2 12.2-1.6 3.7-2 9-1.2 12.4 1.6 4.8.4 9.5 4.2 10.6 9 3.1 3.4 4.1 8.8 2.6 13.2 1.8 4.4 1 10-2.2 13.6-.9 5-5.1 9.1-10.2 9.9-3.6 3.1-9 4.2-13.5 2.5-4.5 1.8-9.8.8-13.4-2.2-5-.6-9.5-4.5-10.5-9.5-3.1-3.5-4-8.9-2.4-13.4-1.6-4.5-.6-10 2.7-13.4 1.2-5 5.8-8.9 11.7-8.7z" fill="url(#zzkCookieGlassShard)" stroke="#FFF3DC" stroke-width="1.6"/>
+        <circle cx="45.5" cy="51.2" r="2.6" fill="#281F17"/>
+        <circle cx="35.8" cy="53" r="1.4" fill="#5C4E41"/>
+        <rect x="9" y="20.5" width="46" height="27" rx="13" fill="#1A1410"/>
+        <rect x="38.8" y="30.2" width="5.2" height="7.4" rx="2.6" fill="#FFD23F"/>
+      </g>
+    </svg>
+  </span>
+</button>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

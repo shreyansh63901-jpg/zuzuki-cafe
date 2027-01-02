@@ -1,20 +1,25 @@
-# Zuzuki Cafe
+# Zuzuki Cafe v2
 
-Clean, fast, accessible cafe website with a **Warm Print-Menu Editorial** design system, full **English / हिंदी** support, dark mode, customizable ordering, and **Vercel Serverless Functions**.
+Polished neighbourhood cafe web app with an editorial neo-brutalist design, smooth 60fps animations, bilingual **English / हिंदी** support, dark mode, customizable cart with GST receipts, and **Vercel Serverless Functions** backend.
 
-## Architecture
+## What's Inside
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Semantic HTML shell with uniform inline SVG sprite, zero inline styles, clean URLs (`/`, `/menu`, `/story`, `/gallery`, `/visit`) |
-| `styles.css` | Editorial design tokens (`Fraunces` + `Work Sans` + `Noto Sans Devanagari`), WCAG AA+ contrast, 3 radii, flat paper surfaces |
-| `app.js` | Focus-trapped dialogs, clean `pushState` routing, complete EN/HI strings, offline fallback catalog, single-source coupon loading |
-| `config.js` | Single edit point for real cafe contact info (`demo: false` when live) |
-| `api/` | Zero-dependency Node.js serverless endpoints (`/api/health`, `/api/menu`, `/api/orders`, `/api/bookings`, `/api/reviews`) |
-| `vercel.json` | Strict CSP (`style-src 'self'` with no `'unsafe-inline'`), clean URL rewrites, immutable asset caching |
-| `dev-server.mjs` | Zero-dependency local server serving static files, clean routes, and `/api/*` |
+| `index.html` | Lean semantic HTML (~20 KB, down from 2.23 MB!), SEO/OpenGraph tags, JSON-LD schema |
+| `styles.css` | Full design system (light/dark tokens, glass sticky nav, bento grid, responsive layout, animations) |
+| `app.js` | Frontend app: live API sync, persistent `localStorage` cart, customization modal, lightbox, reviews, tracking |
+| `config.js` | Single-file client branding & demo contact details |
+| `assets/images/` | 26 unique, deduplicated cafe & food JPEGs (cached immutably on Vercel) |
+| `api/health.js` | `GET /api/health` — live IST open/closed clock & storage status |
+| `api/menu.js` | `GET /api/menu` — authoritative menu catalog with filtering (`?category=`, `?veg=`, `?q=`) |
+| `api/orders.js` | `POST /api/orders` & `GET /api/orders?ref=ZZK-...` — server-side price/coupon/GST calculation + receipt ref |
+| `api/bookings.js` | `POST /api/bookings` & `GET /api/bookings?ref=TBL-...` — validated table reservation + ref |
+| `api/reviews.js` | `GET /api/reviews` & `POST /api/reviews` — guest reviews with live rating summary |
+| `dev-server.mjs` | Zero-dependency local server serving both static files and `/api/*` |
+| `vercel.json` | Security headers (CSP with `connect-src 'self'`), immutable asset caching, no-store API headers |
 
-## Local Development
+## Run Locally
 
 ```bash
 node dev-server.mjs
@@ -22,13 +27,18 @@ node dev-server.mjs
 
 Open `http://127.0.0.1:4173`.
 
-## Production Configuration
+## Customize for Production
 
-1. Fill in real details (`wa`, `phone`, `email`, `address`, `handle`, `instagramUrl`, `googleReviewUrl`) and set `demo: false` in `config.js`.
-2. Add matching Vercel environment variables: `ZUZUKI_WA_NUMBER`, `ZUZUKI_PHONE`, `ZUZUKI_EMAIL`, `ZUZUKI_ADDRESS`, `ZUZUKI_OPEN_HOUR`, `ZUZUKI_CLOSE_HOUR`.
-3. Optional persistent database: add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` on Vercel to persist orders, bookings, and guest notes. Without them, the API transparently operates in `memory-demo` mode.
+1. Update sample contact details (`wa`, `phone`, `email`, `address`, `handle`) in `config.js`.
+2. Set matching environment variables on Vercel (optional — defaults work immediately):
+   - `ZUZUKI_WA_NUMBER`
+   - `ZUZUKI_PHONE`
+   - `ZUZUKI_EMAIL`
+   - `ZUZUKI_ADDRESS`
+   - `ZUZUKI_OPEN_HOUR` / `ZUZUKI_CLOSE_HOUR`
+3. **Optional persistent database**: Connect Upstash Redis (or Vercel KV) by setting `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Without them, the API transparently runs in `memory-demo` mode.
 
-## Server-Backed Promo Codes
+## Promo Codes (Built-in Demo)
 
 - `BREW10` — 10% off orders above ₹200
 - `FIRSTCUP` — ₹50 off orders above ₹150

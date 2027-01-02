@@ -73,8 +73,7 @@ const server = http.createServer(async (req, res) => {
     res.end('Forbidden');
     return;
   }
-  const hasExt = path.extname(url.pathname).length > 0;
-  if (!hasExt || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(__dirname, 'index.html');
   }
   const ext = path.extname(filePath).toLowerCase();

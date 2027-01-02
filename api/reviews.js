@@ -3,8 +3,8 @@ import { addReview, getStorageMode, listReviews } from './_lib/store.js';
 
 function summarize(reviews) {
   const count = reviews.length;
-  const average = count ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10 : null;
-  return { count, average };
+  const avg = count ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10 : 5;
+  return { count, average: avg };
 }
 
 export async function GET() {

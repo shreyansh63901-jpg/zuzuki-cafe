@@ -1,251 +1,153 @@
 /* ===================================================================
-   ZUZUKI CAFE v3 — Frontend Application
-   Clean URL routing, accessible focus traps, full EN/HI strings,
-   single-source API pricing & coupons, graceful offline fallback.
+   ZUZUKI CAFE v2 — Frontend App & Backend Integration
    =================================================================== */
 (function () {
   'use strict';
 
   const CFG = window.ZUZUKI_CFG || {};
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => '₹' + Math.round(Number(n) || 0);
 
-  /* ---------------- Offline Fallback Catalog (mirrors api/_lib/data.js) ---------------- */
+  /* ---------------- Fallback catalog (used only if /api/menu is unreachable) ---------------- */
   const FALLBACK_CATS = [
     { id: 'coffee', en: 'Coffee & Chai', hi: 'कॉफ़ी और चाय' },
-    { id: 'breakfast', en: 'Breakfast', hi: 'नाश्ता' },
+    { id: 'breakfast', en: 'All Day Breakfast', hi: 'ऑल डे ब्रेकफास्ट' },
     { id: 'plates', en: 'Small Plates', hi: 'स्मॉल प्लेट्स' },
     { id: 'comfort', en: 'Burgers, Pasta & Pizza', hi: 'बर्गर, पास्ता और पिज़्ज़ा' },
     { id: 'mains', en: 'Main Courses', hi: 'मेन कोर्स' },
     { id: 'desserts', en: 'Desserts', hi: 'मीठा' }
   ];
+
   const FALLBACK_ADDONS = [
     { id: 'oat-milk', en: 'Oat milk', hi: 'ओट मिल्क', price: 45 },
     { id: 'extra-shot', en: 'Extra espresso shot', hi: 'एक्स्ट्रा शॉट', price: 50 },
-    { id: 'iced', en: 'Served iced', hi: 'बर्फ़ के साथ', price: 20 },
+    { id: 'iced', en: 'Make it iced', hi: 'आइस्ड बनाएँ', price: 20 },
     { id: 'cheese', en: 'Extra cheese', hi: 'एक्स्ट्रा चीज़', price: 40 },
     { id: 'fries', en: 'Side masala fries', hi: 'मसाला फ़्राइज़', price: 90 },
-    { id: 'scoop', en: 'Vanilla ice cream scoop', hi: 'वनीला आइसक्रीम स्कूप', price: 60 }
-  ];
-  const FALLBACK_MENU = [
-    { id: 'espresso', name: 'Espresso', nameHi: 'एस्प्रेसो', desc: 'Double shot, medium-dark roast.', descHi: 'डबल शॉट, मीडियम-डार्क रोस्ट।', price: 120, category: 'coffee', tag: 'Veg', image: 'assets/images/espresso.jpg', prepMins: 4, addons: ['extra-shot', 'iced'], featured: false },
-    { id: 'cappuccino', name: 'Cappuccino', nameHi: 'कैपुचिनो', desc: 'Double espresso with steamed milk and foam.', descHi: 'डबल एस्प्रेसो, गर्म दूध और फ़ोम।', price: 160, category: 'coffee', tag: 'Veg', image: 'assets/images/cappuccino.jpg', prepMins: 5, addons: ['oat-milk', 'extra-shot'], featured: true },
-    { id: 'masala-chai', name: 'Masala Chai', nameHi: 'मसाला चाय', desc: 'Black tea simmered with ginger, cardamom, and whole spices.', descHi: 'अदरक, इलायची और साबुत मसालों के साथ उबली चाय।', price: 80, category: 'coffee', tag: 'Veg', image: 'assets/images/masala-chai.jpg', prepMins: 6, addons: ['oat-milk'], featured: true },
-    { id: 'cold-coffee', name: 'Cold Coffee', nameHi: 'कोल्ड कॉफ़ी', desc: 'Blended chilled coffee with cocoa over ice.', descHi: 'कोको और बर्फ़ के साथ ब्लेंड की हुई ठंडी कॉफ़ी।', price: 180, category: 'coffee', tag: 'Veg', image: 'assets/images/cold-coffee.jpg', prepMins: 5, addons: ['oat-milk', 'extra-shot', 'scoop'], featured: true },
-    { id: 'masala-omelette-toast', name: 'Masala Omelette Toast', nameHi: 'मसाला आमलेट टोस्ट', desc: 'Spiced eggs, chilli, and coriander on buttered sourdough.', descHi: 'बटर्ड सावरडो पर मसालेदार अंडे, मिर्च और धनिया।', price: 200, category: 'breakfast', tag: 'Egg', image: 'assets/images/masala-omelette-toast.jpg', prepMins: 10, addons: ['cheese'], featured: false },
-    { id: 'fruit-granola-bowl', name: 'Fruit & Granola Bowl', nameHi: 'फ्रूट एंड ग्रैनोला बाउल', desc: 'Curd, seasonal fruit, honey, and toasted oat granola.', descHi: 'दही, मौसमी फल, शहद और रोस्टेड ओट ग्रैनोला।', price: 220, category: 'breakfast', tag: 'Veg', image: 'assets/images/fruit-granola-bowl.jpg', prepMins: 6, addons: [], featured: false },
-    { id: 'sunrise-platter', name: 'Sunrise Platter', nameHi: 'सनराइज़ प्लैटर', desc: 'Toast, eggs cooked to order, herb potatoes, and fresh juice.', descHi: 'टोस्ट, अंडे, हर्ब आलू और ताज़ा जूस।', price: 320, category: 'breakfast', tag: 'Egg', image: 'assets/images/sunrise-platter.jpg', prepMins: 14, addons: ['cheese', 'fries'], featured: false },
-    { id: 'crispy-corn-bites', name: 'Crispy Corn Bites', nameHi: 'क्रिस्पी कॉर्न बाइट्स', desc: 'Spiced corn fritters served with lime and house dip.', descHi: 'नींबू और हाउस डिप के साथ कुरकुरे कॉर्न फ्रिटर्स।', price: 180, category: 'plates', tag: 'Veg', image: 'assets/images/crispy-corn-bites.jpg', prepMins: 10, addons: ['cheese'], featured: false },
-    { id: 'paneer-tikka-tacos', name: 'Paneer Tikka Tacos', nameHi: 'पनीर टिक्का टैको', desc: 'Roasted spiced paneer, pickled onion slaw, and mint curd.', descHi: 'भुना मसाला पनीर, प्याज़ स्लॉ और पुदीना दही।', price: 240, category: 'plates', tag: 'Veg', image: 'assets/images/paneer-tikka-tacos.jpg', prepMins: 12, addons: ['cheese'], featured: true },
-    { id: 'loaded-nachos', name: 'Loaded Nachos', nameHi: 'लोडेड नाचोज़', desc: 'Tortilla chips with cheddar sauce, black beans, salsa, and jalapeños.', descHi: 'चीज़ सॉस, ब्लैक बीन्स, साल्सा और जलापेनो के साथ नाचोज़।', price: 260, category: 'plates', tag: 'Veg', image: 'assets/images/loaded-nachos.jpg', prepMins: 9, addons: ['cheese'], featured: false },
-    { id: 'zuzuki-crunch-burger', name: 'Zuzuki Crunch Burger', nameHi: 'ज़ुज़ुकी क्रंच बर्गर', desc: 'Crisp vegetable patty, chipotle mayo, lettuce, and sesame bun.', descHi: 'क्रिस्पी वेज पैटी, चिपोटल मेयो, लेट्यूस और टोस्टेड बन।', price: 280, category: 'comfort', tag: 'Veg', image: 'assets/images/zuzuki-crunch-burger.jpg', prepMins: 14, addons: ['cheese', 'fries'], featured: true },
-    { id: 'creamy-alfredo-penne', name: 'Creamy Alfredo Penne', nameHi: 'क्रीमी अल्फ्रेडो पेने', desc: 'Penne pasta in garlic cream sauce with herbs and parmesan.', descHi: 'गार्लिक क्रीम सॉस, हर्ब्स और पार्मेज़ान के साथ पेने पास्ता।', price: 300, category: 'comfort', tag: 'Veg', image: 'assets/images/creamy-alfredo-penne.jpg', prepMins: 15, addons: ['cheese'], featured: false },
-    { id: 'farmhouse-pizza', name: 'Farmhouse Pizza', nameHi: 'फ़ार्महाउस पिज़्ज़ा', desc: 'Mushroom, bell pepper, olives, and mozzarella on thin crust.', descHi: 'पतले क्रस्ट पर मशरूम, शिमला मिर्च, ऑलिव और मोज़रेला।', price: 340, category: 'comfort', tag: 'Veg', image: 'assets/images/farmhouse-pizza.jpg', prepMins: 16, addons: ['cheese'], featured: true },
-    { id: 'butter-chicken-rice-bowl', name: 'Butter Chicken Rice Bowl', nameHi: 'बटर चिकन राइस बाउल', desc: 'Chicken in tomato-butter gravy served over cumin basmati rice.', descHi: 'जीरा बासमती चावल के साथ टमाटर-मक्खन ग्रेवी में चिकन।', price: 360, category: 'mains', tag: 'Non-veg', image: 'assets/images/butter-chicken-rice-bowl.jpg', prepMins: 15, addons: [], featured: false },
-    { id: 'teriyaki-veg-noodles', name: 'Teriyaki Veg Noodles', nameHi: 'तेरियाकी वेज नूडल्स', desc: 'Wok-tossed noodles with vegetables, sesame, and sweet-soy glaze.', descHi: 'सब्ज़ियों, तिल और स्वीट-सॉय ग्लेज़ के साथ वॉक नूडल्स।', price: 260, category: 'mains', tag: 'Veg', image: 'assets/images/teriyaki-veg-noodles.jpg', prepMins: 13, addons: [], featured: false },
-    { id: 'grilled-fish-wedges', name: 'Grilled Fish & Wedges', nameHi: 'ग्रिल्ड फ़िश एंड वेजेज़', desc: 'Pan-seared lemon-herb fish fillet with spiced potato wedges.', descHi: 'लेमन-हर्ब फ़िश फ़िले और मसालेदार पोटैटो वेजेज़।', price: 380, category: 'mains', tag: 'Non-veg', image: 'assets/images/grilled-fish-wedges.jpg', prepMins: 18, addons: ['fries'], featured: false },
-    { id: 'warm-brownie-sundae', name: 'Warm Brownie Sundae', nameHi: 'वार्म ब्राउनी संडे', desc: 'Warm chocolate brownie, vanilla ice cream, and chocolate sauce.', descHi: 'गर्म चॉकलेट ब्राउनी, वनीला आइसक्रीम और चॉकलेट सॉस।', price: 220, category: 'desserts', tag: 'Egg', image: 'assets/images/warm-brownie-sundae.jpg', prepMins: 7, addons: ['scoop'], featured: false },
-    { id: 'churro-bites', name: 'Churro Bites', nameHi: 'चुरो बाइट्स', desc: 'Cinnamon-sugar pastry bites with warm chocolate dip.', descHi: 'दालचीनी शक्कर वाले चुरो और गर्म चॉकलेट डिप।', price: 200, category: 'desserts', tag: 'Egg', image: 'assets/images/churro-bites.jpg', prepMins: 8, addons: ['scoop'], featured: false },
-    { id: 'mango-cheesecake-jar', name: 'Mango Cheesecake Jar', nameHi: 'मैंगो चीज़केक जार', desc: 'Layered mango compote, cream cheese, and biscuit base.', descHi: 'आम की परत, क्रीम चीज़ और बिस्किट बेस।', price: 180, category: 'desserts', tag: 'Egg', image: 'assets/images/mango-cheesecake-jar.jpg', prepMins: 3, addons: [], featured: false }
+    { id: 'scoop', en: 'Extra vanilla scoop', hi: 'एक्स्ट्रा आइसक्रीम स्कूप', price: 60 }
   ];
 
   const GALLERY_ITEMS = [
-    { src: '/assets/images/the-storefront.jpg', cat: 'space', en: 'Cafe storefront', hi: 'कैफ़े का बाहर का हिस्सा' },
-    { src: '/assets/images/cappuccino.jpg', cat: 'drinks', en: 'Cappuccino', hi: 'कैपुचिनो' },
-    { src: '/assets/images/the-counter.jpg', cat: 'space', en: 'Espresso counter', hi: 'एस्प्रेसो काउंटर' },
-    { src: '/assets/images/fresh-pastries.jpg', cat: 'food', en: 'Pastry display', hi: 'पेस्ट्री काउंटर' },
-    { src: '/assets/images/cold-coffee.jpg', cat: 'drinks', en: 'Cold coffee', hi: 'कोल्ड कॉफ़ी' },
-    { src: '/assets/images/behind-the-bar.jpg', cat: 'space', en: 'Coffee bar', hi: 'कॉफ़ी बार' },
-    { src: '/assets/images/friends-table.jpg', cat: 'space', en: 'Seating area', hi: 'बैठने की जगह' },
-    { src: '/assets/images/masala-chai.jpg', cat: 'drinks', en: 'Masala chai', hi: 'मसाला चाय' },
-    { src: '/assets/images/the-menu-board.jpg', cat: 'space', en: 'Menu board', hi: 'मेन्यू बोर्ड' },
-    { src: '/assets/images/farmhouse-pizza.jpg', cat: 'food', en: 'Farmhouse pizza', hi: 'फ़ार्महाउस पिज़्ज़ा' },
-    { src: '/assets/images/warm-brownie-sundae.jpg', cat: 'food', en: 'Warm brownie sundae', hi: 'वार्म ब्राउनी संडे' },
-    { src: '/assets/images/paneer-tikka-tacos.jpg', cat: 'food', en: 'Paneer tikka tacos', hi: 'पनीर टिक्का टैको' }
+    { src: 'assets/images/the-storefront.jpg', cat: 'space', en: 'Golden-hour storefront', hi: 'शाम की धूप में कैफ़े' },
+    { src: 'assets/images/cappuccino.jpg', cat: 'drinks', en: 'Silky rosetta pour', hi: 'मखमली रोसेट्टा कॉफ़ी' },
+    { src: 'assets/images/the-counter.jpg', cat: 'space', en: 'The espresso bar', hi: 'एस्प्रेसो बार' },
+    { src: 'assets/images/fresh-pastries.jpg', cat: 'food', en: 'Morning bake counter', hi: 'ताज़े बेक्ड पेस्ट्रीज़' },
+    { src: 'assets/images/cold-coffee.jpg', cat: 'drinks', en: 'Thick cold coffee frappe', hi: 'गाढ़ी कोल्ड कॉफ़ी' },
+    { src: 'assets/images/behind-the-bar.jpg', cat: 'space', en: 'Behind the bar', hi: 'बार के पीछे' },
+    { src: 'assets/images/friends-table.jpg', cat: 'space', en: 'Slow Sunday catch-ups', hi: 'दोस्तों के साथ सुकून' },
+    { src: 'assets/images/masala-chai.jpg', cat: 'drinks', en: 'Spiced Assam masala chai', hi: 'मसाला चाय' },
+    { src: 'assets/images/the-menu-board.jpg', cat: 'space', en: 'Today’s board', hi: 'आज का मेन्यू बोर्ड' },
+    { src: 'assets/images/farmhouse-pizza.jpg', cat: 'food', en: 'Wood-fired style pizza', hi: 'फ़ार्महाउस पिज़्ज़ा' },
+    { src: 'assets/images/warm-brownie-sundae.jpg', cat: 'food', en: 'Warm brownie sundae', hi: 'वार्म ब्राउनी संडे' },
+    { src: 'assets/images/paneer-tikka-tacos.jpg', cat: 'food', en: 'Smoky paneer tacos', hi: 'पनीर टिक्का टैको' }
   ];
 
   /* ---------------- Complete EN / HI Dictionary ---------------- */
   const I18N = {
     en: {
-      skipToMain: 'Skip to content',
-      demoNotice: 'Demo mode — add real cafe contact details in config.js and Vercel env vars before taking live orders.',
       navHome: 'Home', navMenu: 'Menu', navStory: 'Story', navGallery: 'Gallery', navVisit: 'Visit',
-      orderBtn: 'Order', heroHeadline: 'Coffee, chai, and food made to order.',
-      heroSub: 'All-day cafe menu with double-shot espresso, spiced masala chai, sourdough toast, burgers, pasta, and desserts. Order for pickup or request a table.',
-      viewMenu: 'View menu', bookTable: 'Book a table',
-      stripHoursLabel: 'Hours', stripHoursNote: 'Daily (IST)',
-      stripOfferLabel: 'Current promo', stripOfferNote: 'Apply in your order drawer',
-      stripMenuLabel: 'Menu', stripMenuNote: 'Veg, Egg, and Non-veg options',
-      todaySpecial: 'House feature', addBtn: 'Add',
-      sigTitle: 'Popular picks', sigSub: 'Six items from our coffee bar and kitchen.',
-      seeFullMenu: 'See full menu', reviewsTitle: 'Guest notes',
-      reviewOnGoogle: 'Review on Google', writeReview: 'Write a review',
-      menuHeading: 'Menu', menuLead: 'Prices in INR. Add options where available and review your itemized GST total in the order drawer.',
-      vegOnly: 'Veg only', ctaTitle: 'Ready to order or visit?', viewOrder: 'View order',
-      storyHeading: 'About', storyLead: 'What we serve and how we run the counter.',
-      storyHeadline: 'A calm place for coffee, chai, and a full plate.',
-      storyP1: 'Zuzuki Cafe pairs espresso and spiced masala chai with an all-day kitchen — breakfast toast, tacos, burgers, pasta, rice bowls, and desserts.',
-      storyP2: 'Every cup is prepared when ordered, with simple add-ons like oat milk or an extra shot, and tables welcome both quick stops and longer sit-downs.',
-      val1Title: 'Prepared to order', val1Body: 'Drinks are brewed per cup and kitchen plates are cooked when your order comes in.',
-      val2Title: 'Clear menu & pricing', val2Body: 'Veg, Egg, and Non-veg items are labeled directly, with itemized 5% GST shown before checkout.',
-      val3Title: 'Pickup or dine-in', val3Body: 'Place a pickup order ahead of time or request a window, indoor, or outdoor seat.',
-      galleryHeading: 'Gallery', galleryLead: 'Photos of the counter, drinks, and kitchen plates.',
+      orderBtn: 'Order', todayOffer: 'Today’s offer', heroHeadline: 'Strong coffee.<br>Good company.',
+      heroSub: 'Your sunlit neighbourhood corner for double-shot espresso, spiced masala chai, sourdough breakfast, and unhurried evenings.',
+      exploreMenu: 'Explore the menu →', bookTable: 'Book a table', readyChip: 'Ready in ~12 min',
+      buildOrder: 'Build & Order', buildOrderSub: 'Customize milk, shots & sides. Instant WhatsApp checkout with live GST receipt.',
+      seatingChip: 'Window · Indoor · Patio',
+      bookTableSub: 'Reserve a quiet laptop spot or weekend brunch table for 1–50 guests.',
+      todaySpecial: 'Today’s special', addBtn: '+ Add', menuCountTitle: '19 Fresh Plates',
+      menuCountSub: '6 categories · Veg, Egg & Non-veg', visitUs: 'Visit us', getDirectionsArrow: 'Get directions →',
+      sigTitle: 'Signature picks', sigSub: 'Most-ordered cups and plates from our counter this week.',
+      seeFullMenu: 'See full menu →', reviewsTitle: 'Loved by regulars',
+      reviewsSub: 'Verified notes from folks who drop in for their daily pour.',
+      writeReview: 'Write a review', menuHeading: 'Menu',
+      menuLead: 'Brewed & plated fresh all day. Customize any item, build your order, and check out with a verified GST receipt.',
+      vegOnly: '● Veg only', ctaTitle: 'Come grab a plate', viewOrder: 'View order',
+      storyHeading: 'Story', storyLead: 'Built slowly, roasted carefully, and poured for the neighbourhood since 2021.',
+      storyHeadline: 'A small place with a big love for good coffee.',
+      storyP1: 'Zuzuki started with a simple idea: make a corner where the espresso is honest, the food is plated from scratch, and nobody ever feels rushed out of their seat.',
+      storyP2: 'Today our bar brings together Chikmagalur micro-lot beans, slow-simmered Assam masala chai, crusty sourdough mornings, and warm plates that turn quick coffee runs into two-hour catch-ups.',
+      statFounded: 'First cup poured', statCups: 'Cups served', statDishes: 'All-day dishes',
+      val1Title: 'Fresh every day', val1Body: 'Small-batch beans, local farm milk, and morning-baked sourdough used right at peak flavour.',
+      val2Title: 'Slow on purpose', val2Body: 'Every shot is dialed in by hand and every chai kettle simmers with whole crushed spices.',
+      val3Title: 'Always welcome', val3Body: 'Drop in solo with a laptop, catch up with friends, or grab a sunny stool out front.',
+      journeyTitle: 'Our journey', galleryHeading: 'Gallery',
+      galleryLead: 'Sunlight, espresso pours, warm timber, and plates straight off the pass.',
       all: 'All', galSpace: 'Space', galDrinks: 'Coffee & Chai', galFood: 'Kitchen',
-      igSub: 'Daily photos and seasonal updates.', openIg: 'Open Instagram',
-      visitHeading: 'Visit', visitLead: 'Request a table, check opening hours, or look up an order or booking reference.',
-      bookFormSub: 'Validated against cafe hours. You will receive a reference code immediately.',
-      lblName: 'Name', lblPhone: 'Phone (optional)', lblDate: 'Date', lblTime: 'Time', lblGuests: 'Guests',
+      igSub: 'Fresh bakes, seasonal drops, and weekend vinyl mornings.', openIg: 'Open Instagram ↗',
+      visitHeading: 'Visit', visitLead: 'Reserve a corner table, check an order reference, or drop right in between 8 am and 10 pm.',
+      bookFormSub: 'Instant reference number verified against cafe hours, plus optional WhatsApp confirmation.',
+      lblName: 'Name', lblPhone: 'Phone', lblDate: 'Date', lblTime: 'Time', lblGuests: 'Guests',
       lblSeating: 'Preferred seating', seatWindow: 'Window', seatIndoor: 'Indoor', seatOutdoor: 'Outdoor patio',
-      lblNote: 'Note (optional)', reqBooking: 'Submit table request', findUs: 'Hours & contact',
-      lookupTitle: 'Track reference', lookupSub: 'Enter a code like ZZK-AB12C or TBL-XY34Z.', checkBtn: 'Check',
-      footerDesc: 'Coffee, chai, and all-day kitchen.', footerHoursTitle: 'Hours & Contact', footerLinksTitle: 'Pages',
-      tapCheckout: 'Tap to review your order', yourOrder: 'Your order', customize: 'Options',
-      itemTotal: 'Item total', addToOrder: 'Add to order', lblRating: 'Rating',
-      lblFavDish: 'Item tried (optional)', lblComment: 'Note', postReview: 'Post note',
-      searchPlaceholder: 'Search dishes...', namePlaceholder: 'Your name', phonePlaceholder: 'Phone number',
-      notePlaceholder: 'Allergies, seating note...', dishPlaceholder: 'e.g. Cappuccino',
-      reviewPlaceholder: 'What did you think?', tablePlaceholder: 'Table number (optional)',
-      ordNamePlaceholder: 'Your name (optional)', ordNotePlaceholder: 'Less sugar, no ice...',
-      couponPlaceholder: 'Promo code', applyBtn: 'Apply', copyBtn: 'Copy', copiedTxt: 'Copied',
-      subtotal: 'Subtotal', discount: 'Discount', gst: 'GST (5%)', total: 'Total',
-      placeOrder: 'Place order & get receipt', creatingReceipt: 'Creating receipt...',
-      orderConfirmed: 'Order received', estReady: 'Estimated ready in',
-      sendWa: 'Send on WhatsApp', newOrder: 'New order',
-      bookingSaved: 'Table request saved',
-      emptyCartTitle: 'Your order is empty', emptyCartBody: 'Add drinks or plates from the menu to start an order.',
-      browseMenu: 'Browse menu',
-      noReviewsTitle: 'No guest notes yet', noReviewsBody: 'Visited recently? Be the first to share a short note about what you tried.',
-      noDishesTitle: 'No matching dishes', noDishesBody: 'Try clearing your search or turning off Veg only.',
-      resetFilters: 'Reset filters',
-      emptySearch: 'items', emptySearchOne: 'item',
-      pickup: 'Pickup', dineIn: 'Dine-in', delivery: 'Delivery',
-      openNow: 'Open now', closedNow: 'Closed', openDaily: 'Open daily',
-      until: 'until', opensAt: 'opens',
-      apiLive: 'Live API · server-calculated INR pricing',
-      apiOffline: 'Offline catalog · orders require connection',
-      addedPrefix: 'Added',
-      tagVeg: 'Veg', tagEgg: 'Egg', tagNonveg: 'Non-veg',
-      directions: 'Directions', whatsapp: 'WhatsApp',
-      contactUnset: 'Contact details are not configured yet (demo mode).',
-      invalidRef: 'Use format ZZK-AB12C or TBL-XY34Z.',
-      checking: 'Checking...', lookupErr: 'Lookup unavailable right now.',
-      reviewThanks: 'Thank you — your note has been posted.',
-      reviewErr: 'Could not post right now. Please try again.',
-      bookingErr: 'Could not submit right now. Please try again.',
-      orderOfflineErr: 'Unable to reach order API right now. Please try again when connected.',
-      invalidPromo: 'Promo code not recognized.',
-      demoFooter: 'Demo mode — sample menu pricing, no live payments.',
-      noPromo: 'No active promo',
-      promoHint: 'Available codes:',
-      hoursLabel: 'Hours', addressLabel: 'Address', phoneLabel: 'Phone', emailLabel: 'Email',
-      minPrefix: 'min', guestsWord: 'guests', guestWord: 'guest',
-      onWord: 'on', atWord: 'at'
+      lblNote: 'Note (optional)', reqBooking: 'Confirm table request →', findUs: 'Find us',
+      getDirections: 'Get directions ↗', chatWa: 'WhatsApp', lookupTitle: 'Track order or booking',
+      lookupSub: 'Enter a reference like ZZK-AB12C or TBL-XY34Z.', checkBtn: 'Check',
+      tapCheckout: 'Tap to review & checkout', yourOrder: 'Your order', customize: 'Customize',
+      itemTotal: 'Item total', addToOrder: 'Add to order', lblRating: 'Your rating',
+      lblFavDish: 'Favourite dish', lblComment: 'Your review', postReview: 'Post review',
+      searchPlaceholder: 'Search dishes...',
+      marquee: 'COFFEE   ✺   CHAI   ✺   SOURDOUGH   ✺   SMALL PLATES   ✺   OPEN 8 AM – 10 PM   ✺   USE CODE BREW10   ✺   '
     },
     hi: {
-      skipToMain: 'मुख्य सामग्री पर जाएँ',
-      demoNotice: 'डेमो मोड — लाइव ऑर्डर लेने से पहले config.js और Vercel env में असली जानकारी जोड़ें।',
-      navHome: 'होम', navMenu: 'मेन्यू', navStory: 'हमारे बारे में', navGallery: 'गैलरी', navVisit: 'आइए',
-      orderBtn: 'ऑर्डर', heroHeadline: 'कॉफ़ी, चाय और खाना — ताज़ा बना।',
-      heroSub: 'एस्प्रेसो, मसाला चाय, सावरडो टोस्ट, बर्गर, पास्ता और मिठाइयाँ। पिकअप ऑर्डर करें या टेबल बुक करें।',
-      viewMenu: 'मेन्यू देखें', bookTable: 'टेबल बुक करें',
-      stripHoursLabel: 'समय', stripHoursNote: 'रोज़ाना (IST)',
-      stripOfferLabel: 'चल रहा ऑफ़र', stripOfferNote: 'ऑर्डर ड्रॉअर में कोड लगाएँ',
-      stripMenuLabel: 'मेन्यू', stripMenuNote: 'शाकाहारी, अंडा व मांसाहारी विकल्प',
-      todaySpecial: 'आज की ख़ास डिश', addBtn: 'जोड़ें',
-      sigTitle: 'पसंदीदा विकल्प', sigSub: 'कॉफ़ी बार और रसोई से छह मुख्य डिश।',
-      seeFullMenu: 'पूरा मेन्यू देखें', reviewsTitle: 'मेहमानों की राय',
-      reviewOnGoogle: 'गूगल पर रिव्यू दें', writeReview: 'नोट लिखें',
-      menuHeading: 'मेन्यू', menuLead: 'सभी दाम ₹ (INR) में। ज़रूरत हो तो विकल्प चुनें और ऑर्डर ड्रॉअर में GST सहित कुल देखें।',
-      vegOnly: 'सिर्फ़ शाकाहारी', ctaTitle: 'ऑर्डर करें या पधारें?', viewOrder: 'ऑर्डर देखें',
-      storyHeading: 'हमारे बारे में', storyLead: 'हम क्या परोसते हैं और काउंटर कैसे चलाते हैं।',
-      storyHeadline: 'कॉफ़ी, चाय और पूरे खाने के लिए एक शांत जगह।',
-      storyP1: 'ज़ुज़ुकी कैफ़े में एस्प्रेसो और मसाला चाय के साथ नाश्ता, टैको, बर्गर, पास्ता, राइस बाउल और डेज़र्ट मिलते हैं।',
-      storyP2: 'हर कप ऑर्डर पर तैयार होता है, और जल्दी रुकने व आराम से बैठने — दोनों के लिए टेबल उपलब्ध हैं।',
-      val1Title: 'ऑर्डर पर तैयार', val1Body: 'हर कप ताज़ा बनता है और प्लेटें ऑर्डर आने पर पकाई जाती हैं।',
-      val2Title: 'साफ़ मेन्यू व दाम', val2Body: 'शाकाहारी, अंडा व मांसाहारी विकल्प साफ़ लिखे हैं, और 5% GST पहले ही दिखता है।',
-      val3Title: 'पिकअप या डाइन-इन', val3Body: 'पिकअप के लिए पहले से ऑर्डर करें या विंडो, इनडोर या आंगन की सीट मांगें।',
-      galleryHeading: 'गैलरी', galleryLead: 'काउंटर, ड्रिंक्स और रसोई की तस्वीरें।',
+      navHome: 'होम', navMenu: 'मेन्यू', navStory: 'कहानी', navGallery: 'गैलरी', navVisit: 'आइए',
+      orderBtn: 'ऑर्डर', todayOffer: 'आज का ऑफ़र', heroHeadline: 'कड़क कॉफ़ी।<br>अच्छा साथ।',
+      heroSub: 'आपके मोहल्ले का सुहाना कोना — डबल-शॉट एस्प्रेसो, मसाला चाय, सावरडो नाश्ता और इत्मीनान भरी शामें।',
+      exploreMenu: 'मेन्यू देखें →', bookTable: 'टेबल बुक करें', readyChip: '~12 मिनट में तैयार',
+      buildOrder: 'ऑर्डर बनाएँ', buildOrderSub: 'मिल्क, शॉट और साइड चुनें। पक्की GST रसीद के साथ व्हाट्सऐप ऑर्डर।',
+      seatingChip: 'विंडो · इनडोर · आंगन',
+      bookTableSub: 'लैपटॉप के लिए शांत कोना या दोस्तों के साथ ब्रंच टेबल बुक करें (1–50 मेहमान)।',
+      todaySpecial: 'आज का स्पेशल', addBtn: '+ जोड़ें', menuCountTitle: '19 ताज़ा डिशेज़',
+      menuCountSub: '6 श्रेणियाँ · शाकाहारी, अंडा व नॉन-वेज', visitUs: 'पधारिए', getDirectionsArrow: 'रास्ता देखें →',
+      sigTitle: 'सबसे पसंदीदा', sigSub: 'इस हफ़्ते काउंटर से सबसे ज़्यादा ऑर्डर किए गए कप और प्लेट्स।',
+      seeFullMenu: 'पूरा मेन्यू देखें →', reviewsTitle: 'ग्राहकों का प्यार',
+      reviewsSub: 'हमारे रोज़ आने वाले मेहमानों की राय।',
+      writeReview: 'रिव्यू लिखें', menuHeading: 'मेन्यू',
+      menuLead: 'हर रोज़ ताज़ा बना। मनपसंद ऐड-ऑन चुनें और पक्की GST रसीद के साथ ऑर्डर भेजें।',
+      vegOnly: '● सिर्फ़ शाकाहारी', ctaTitle: 'आइए, कुछ खाइए', viewOrder: 'ऑर्डर देखें',
+      storyHeading: 'कहानी', storyLead: '2021 से इत्मीनान से भुना, प्यार से बनाया और मोहल्ले को परोसा।',
+      storyHeadline: 'अच्छी कॉफ़ी से बेइंतहा प्यार करने वाली एक छोटी सी जगह।',
+      storyP1: 'ज़ुज़ुकी की शुरुआत एक सरल सोच से हुई: ऐसा कोना जहाँ कॉफ़ी असली हो, खाना ताज़ा बने और किसी को भी उठने की जल्दी न हो।',
+      storyP2: 'आज हमारे बार में चिकमगलूर रोस्ट बीन्स, धीमी आंच की असम मसाला चाय, सावरडो नाश्ता और गरमा-गरम प्लेट्स मिलती हैं।',
+      statFounded: 'पहला कप परोसा', statCups: 'कप परोसे गए', statDishes: 'ऑल-डे डिशेज़',
+      val1Title: 'रोज़ ताज़ा', val1Body: 'ताज़ी भुनी बीन्स, लोकल दूध और सुबह की बेक्ड ब्रेड।',
+      val2Title: 'जान-बूझकर धीरे', val2Body: 'हर शॉट हाथ से तैयार और हर चाय पूरे मसालों के साथ उबाली जाती है।',
+      val3Title: 'हमेशा स्वागत है', val3Body: 'अकेले लैपटॉप लेकर आएँ, दोस्तों संग बैठें या बाहर धूप में जगह लें।',
+      journeyTitle: 'हमारा सफ़र', galleryHeading: 'गैलरी',
+      galleryLead: 'धूप, लत्ते आर्ट, लकड़ी का बार और गरमा-गरम प्लेट्स।',
       all: 'सभी', galSpace: 'जगह', galDrinks: 'कॉफ़ी और चाय', galFood: 'रसोई',
-      igSub: 'ताज़ी तस्वीरें और अपडेट।', openIg: 'इंस्टाग्राम खोलें',
-      visitHeading: 'आइए', visitLead: 'टेबल अनुरोध भेजें, समय देखें या अपना ऑर्डर/बुकिंग नंबर जाँचें।',
-      bookFormSub: 'कैफ़े के समय के हिसाब से जाँचा जाता है। तुरंत रेफ़रेंस कोड मिलेगा।',
-      lblName: 'नाम', lblPhone: 'फ़ोन (वैकल्पिक)', lblDate: 'तारीख़', lblTime: 'समय', lblGuests: 'मेहमान',
+      igSub: 'ताज़ी बेकिंग और वीकेंड विनाइल सुबह।', openIg: 'इंस्टाग्राम खोलें ↗',
+      visitHeading: 'आइए', visitLead: 'टेबल बुक करें, ऑर्डर ट्रैक करें या सुबह 8 से रात 10 बजे तक सीधे आएँ।',
+      bookFormSub: 'तुरंत बुकिंग रेफ़रेंस पाएँ और चाहें तो व्हाट्सऐप पर भेजें।',
+      lblName: 'नाम', lblPhone: 'फ़ोन', lblDate: 'तारीख़', lblTime: 'समय', lblGuests: 'मेहमान',
       lblSeating: 'बैठने की पसंद', seatWindow: 'विंडो', seatIndoor: 'इनडोर', seatOutdoor: 'बाहर आंगन',
-      lblNote: 'नोट (वैकल्पिक)', reqBooking: 'टेबल अनुरोध भेजें', findUs: 'समय व संपर्क',
-      lookupTitle: 'रेफ़रेंस ट्रैक करें', lookupSub: 'ZZK-AB12C या TBL-XY34Z जैसा नंबर डालें।', checkBtn: 'जाँचें',
-      footerDesc: 'कॉफ़ी, चाय और ऑल-डे किचन।', footerHoursTitle: 'समय व संपर्क', footerLinksTitle: 'पेज',
-      tapCheckout: 'ऑर्डर देखने के लिए टैप करें', yourOrder: 'आपका ऑर्डर', customize: 'विकल्प',
-      itemTotal: 'कुल', addToOrder: 'ऑर्डर में जोड़ें', lblRating: 'रेटिंग',
-      lblFavDish: 'कौन सी डिश ली (वैकल्पिक)', lblComment: 'नोट', postReview: 'पोस्ट करें',
-      searchPlaceholder: 'डिश खोजें…', namePlaceholder: 'आपका नाम', phonePlaceholder: 'फ़ोन नंबर',
-      notePlaceholder: 'एलर्जी, सीटिंग नोट…', dishPlaceholder: 'जैसे कैपुचिनो',
-      reviewPlaceholder: 'आपका अनुभव कैसा रहा?', tablePlaceholder: 'टेबल नंबर (वैकल्पिक)',
-      ordNamePlaceholder: 'आपका नाम (वैकल्पिक)', ordNotePlaceholder: 'कम चीनी, बिना बर्फ़…',
-      couponPlaceholder: 'प्रोमो कोड', applyBtn: 'लागू करें', copyBtn: 'कॉपी', copiedTxt: 'कॉपी हो गया',
-      subtotal: 'सबटोटल', discount: 'छूट', gst: 'GST (5%)', total: 'कुल',
-      placeOrder: 'ऑर्डर करें व रसीद पाएँ', creatingReceipt: 'रसीद बन रही है…',
-      orderConfirmed: 'ऑर्डर प्राप्त हुआ', estReady: 'अनुमानित समय',
-      sendWa: 'व्हाट्सऐप पर भेजें', newOrder: 'नया ऑर्डर',
-      bookingSaved: 'टेबल अनुरोध सहेजा गया',
-      emptyCartTitle: 'आपका ऑर्डर खाली है', emptyCartBody: 'ऑर्डर शुरू करने के लिए मेन्यू से कुछ जोड़ें।',
-      browseMenu: 'मेन्यू देखें',
-      noReviewsTitle: 'अभी कोई नोट नहीं है', noReviewsBody: 'हाल ही में आए थे? अपना पहला अनुभव साझा करें।',
-      noDishesTitle: 'कोई डिश नहीं मिली', noDishesBody: 'खोज साफ़ करें या सिर्फ़ शाकाहारी बंद करें।',
-      resetFilters: 'फ़िल्टर साफ़ करें',
-      emptySearch: 'डिशें', emptySearchOne: 'डिश',
-      pickup: 'पिकअप', dineIn: 'डाइन-इन', delivery: 'डिलीवरी',
-      openNow: 'खुला है', closedNow: 'बंद है', openDaily: 'रोज़ाना खुला',
-      until: 'तक', opensAt: 'खुलेगा',
-      apiLive: 'लाइव API · सर्वर से जाँचे गए ₹ दाम',
-      apiOffline: 'ऑफ़लाइन कैटलॉग · ऑर्डर के लिए इंटरनेट चाहिए',
-      addedPrefix: 'जोड़ा गया',
-      tagVeg: 'शाकाहारी', tagEgg: 'अंडा', tagNonveg: 'मांसाहारी',
-      directions: 'रास्ता', whatsapp: 'व्हाट्सऐप',
-      contactUnset: 'संपर्क जानकारी अभी सेट नहीं की गई है (डेमो मोड)।',
-      invalidRef: 'ZZK-AB12C या TBL-XY34Z फ़ॉर्मेट इस्तेमाल करें।',
-      checking: 'जाँच रहे हैं…', lookupErr: 'अभी जाँच उपलब्ध नहीं है।',
-      reviewThanks: 'धन्यवाद — आपका नोट पोस्ट हो गया।',
-      reviewErr: 'अभी पोस्ट नहीं हो सका। कृपया फिर कोशिश करें।',
-      bookingErr: 'अभी सबमिट नहीं हो सका। कृपया फिर कोशिश करें।',
-      orderOfflineErr: 'ऑर्डर सर्वर से कनेक्शन नहीं मिला। कृपया दोबारा कोशिश करें।',
-      invalidPromo: 'यह प्रोमो कोड मान्य नहीं है।',
-      demoFooter: 'डेमो मोड — सैंपल मेन्यू दाम, कोई लाइव पेमेंट नहीं।',
-      noPromo: 'कोई सक्रिय प्रोमो नहीं',
-      promoHint: 'उपलब्ध कोड:',
-      hoursLabel: 'समय', addressLabel: 'पता', phoneLabel: 'फ़ोन', emailLabel: 'ईमेल',
-      minPrefix: 'मिनट', guestsWord: 'मेहमान', guestWord: 'मेहमान',
-      onWord: 'को', atWord: 'बजे'
+      lblNote: 'नोट (वैकल्पिक)', reqBooking: 'टेबल अनुरोध भेजें →', findUs: 'हमें खोजें',
+      getDirections: 'रास्ता देखें ↗', chatWa: 'व्हाट्सऐप', lookupTitle: 'ऑर्डर या बुकिंग ट्रैक करें',
+      lookupSub: 'ZZK-AB12C या TBL-XY34Z जैसा नंबर डालें।', checkBtn: 'जाँचें',
+      tapCheckout: 'ऑर्डर देखने व भेजने के लिए टैप करें', yourOrder: 'आपका ऑर्डर', customize: 'कस्टमाइज़ करें',
+      itemTotal: 'कुल', addToOrder: 'ऑर्डर में जोड़ें', lblRating: 'आपकी रेटिंग',
+      lblFavDish: 'पसंदीदा डिश', lblComment: 'आपका रिव्यू', postReview: 'रिव्यू भेजें',
+      searchPlaceholder: 'डिश खोजें…',
+      marquee: 'कॉफ़ी   ✺   चाय   ✺   सावरडो   ✺   स्मॉल प्लेट्स   ✺   सुबह 8 – रात 10   ✺   कोड BREW10   ✺   '
     }
   };
-  const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
 
-  /* ---------------- State ---------------- */
-  const ROUTE_META = {
-    '/': { id: 'home', title: 'Zuzuki Cafe — Coffee, Chai & All-Day Kitchen', desc: 'All-day cafe menu with espresso, masala chai, breakfast, plates, mains, and desserts.' },
-    '/menu': { id: 'menu', title: 'Menu · Zuzuki Cafe', desc: 'Browse all 19 menu items with INR pricing, options, and Veg filter.' },
-    '/story': { id: 'story', title: 'About · Zuzuki Cafe', desc: 'How Zuzuki Cafe prepares drinks and runs its all-day kitchen.' },
-    '/gallery': { id: 'gallery', title: 'Gallery · Zuzuki Cafe', desc: 'Photos of the counter, drinks, and plates at Zuzuki Cafe.' },
-    '/visit': { id: 'visit', title: 'Visit & Booking · Zuzuki Cafe', desc: 'Request a table, check opening hours, or track a reference code.' }
-  };
-
+  /* ---------------- App State ---------------- */
   const state = {
     lang: localStorage.getItem('zzk_lang') || 'en',
     theme: localStorage.getItem('zzk_theme') || '',
-    route: '/',
+    route: 'home',
     categories: [...FALLBACK_CATS],
     addons: [...FALLBACK_ADDONS],
-    coupons: [],
-    menu: [...FALLBACK_MENU],
-    menuById: new Map(FALLBACK_MENU.map((m) => [m.id, m])),
+    menu: [],
+    menuById: new Map(),
     reviews: [],
-    reviewAvg: null,
+    reviewAvg: 5.0,
     reviewCount: 0,
     cart: loadCart(),
     orderType: 'pickup',
-    couponCode: '',
+    coupon: '',
     couponInfo: null,
     selectedSeating: 'window',
     filterCat: 'all',
@@ -254,234 +156,159 @@
     galCat: 'all',
     lbIndex: 0,
     lbList: [],
+    liveOpen: true,
+    apiConnected: false,
     gstRate: CFG.gstRate || 0.05,
-    apiLive: false,
     modalItem: null,
     modalAddons: new Set(),
     reviewRating: 5,
-    lastOrderReceipt: null,
-    lastBookingReceipt: null
+    lastOrderReceipt: null
   };
 
   function loadCart() {
     try {
-      const p = JSON.parse(localStorage.getItem('zzk_cart') || '[]');
-      return Array.isArray(p) ? p : [];
-    } catch { return []; }
-  }
-  function saveCart() {
-    try { localStorage.setItem('zzk_cart', JSON.stringify(state.cart)); } catch {}
-  }
-
-  /* ---------------- Accessible Focus Trap Utility ---------------- */
-  let activeTrapCleanup = null;
-  let lastFocusedBeforeModal = null;
-
-  function openDialog(el, focusSelector) {
-    releaseFocus();
-    lastFocusedBeforeModal = document.activeElement;
-    el.setAttribute('aria-hidden', 'false');
-    el.classList.add(el.id === 'cart' ? 'open' : 'on');
-    const first = $(focusSelector, el) || el.querySelector('button, [href], input, textarea, select');
-    if (first) first.focus();
-
-    const onKey = (e) => {
-      if (e.key !== 'Tab') return;
-      const focusables = $$('a[href], button:not([disabled]), input:not([disabled]):not(.hp-field), textarea:not([disabled]), select:not([disabled])', el)
-        .filter((node) => node.offsetParent !== null);
-      if (!focusables.length) return;
-      const a = focusables[0];
-      const z = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
-      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
-    };
-    el.addEventListener('keydown', onKey);
-    activeTrapCleanup = () => el.removeEventListener('keydown', onKey);
-  }
-
-  function releaseFocus() {
-    if (activeTrapCleanup) { activeTrapCleanup(); activeTrapCleanup = null; }
-  }
-
-  function closeAllOverlays() {
-    $('#cart').classList.remove('open');
-    $('#cart').setAttribute('aria-hidden', 'true');
-    $('#ovl').classList.remove('on');
-    ['#addonModal', '#reviewModal', '#lb'].forEach((sel) => {
-      const m = $(sel);
-      if (m) { m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); }
-    });
-    releaseFocus();
-    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
-      lastFocusedBeforeModal.focus();
-      lastFocusedBeforeModal = null;
+      const parsed = JSON.parse(localStorage.getItem('zzk_cart') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
   }
+  function saveCart() {
+    try {
+      localStorage.setItem('zzk_cart', JSON.stringify(state.cart));
+    } catch {}
+  }
 
-  /* ---------------- Toast ---------------- */
+  function waLink(msg) {
+    const num = String(CFG.wa || '').replace(/\D/g, '');
+    return `https://wa.me/${num}?text=${encodeURIComponent(String(msg).slice(0, 1800))}`;
+  }
+
+  /* ---------------- Toast helper ---------------- */
   function toast(text) {
+    const wrap = $('#toasts');
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = text;
-    $('#toasts').appendChild(el);
-    setTimeout(() => el.remove(), 2600);
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 260);
+    }, 2600);
   }
 
   /* ---------------- Theme ---------------- */
   function applyTheme() {
     const root = document.documentElement;
-    if (state.theme === 'dark' || state.theme === 'light') root.setAttribute('data-theme', state.theme);
-    else root.removeAttribute('data-theme');
-    const isDark = state.theme === 'dark' || (!state.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-    $('#themeIcon use').setAttribute('href', isDark ? '#i-sun' : '#i-moon');
+    if (state.theme === 'dark' || state.theme === 'light') {
+      root.setAttribute('data-theme', state.theme);
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    const isDark =
+      state.theme === 'dark' ||
+      (!state.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    $('#themeBtn').textContent = isDark ? '☀' : '◐';
     $('#themeBtn').setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
   }
   $('#themeBtn').addEventListener('click', () => {
-    const isDarkNow = state.theme === 'dark' || (!state.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDarkNow =
+      state.theme === 'dark' ||
+      (!state.theme && matchMedia('(prefers-color-scheme: dark)').matches);
     state.theme = isDarkNow ? 'light' : 'dark';
     localStorage.setItem('zzk_theme', state.theme);
     applyTheme();
   });
   applyTheme();
 
-  /* ---------------- Header height sync (fixes sticky filter bar on mobile!) ---------------- */
-  function syncNavHeight() {
-    const h = $('#siteHeader').offsetHeight || 64;
-    document.documentElement.style.setProperty('--nav-h', `${h}px`);
+  /* ---------------- Static Config Hydration ---------------- */
+  function fmtHour(h) {
+    return `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
   }
-  syncNavHeight();
-  if (window.ResizeObserver) new ResizeObserver(syncNavHeight).observe($('#siteHeader'));
-  window.addEventListener('resize', syncNavHeight);
+  function updateOpenBadge(isOpen, closeHour = CFG.close || 22, openHour = CFG.open || 8) {
+    state.liveOpen = isOpen;
+    const isHi = state.lang === 'hi';
+    const shortTxt = isOpen
+      ? isHi ? 'खुला है' : 'Open now'
+      : isHi ? 'बंद है' : 'Closed';
+    const fullTxt = isOpen
+      ? isHi ? `अभी खुला है · ${closeHour > 12 ? closeHour - 12 : closeHour} बजे रात तक` : `Open now · until ${fmtHour(closeHour)}`
+      : isHi ? `बंद है · सुबह ${openHour} बजे खुलेगा` : `Closed · opens ${fmtHour(openHour)}`;
 
-  /* ---------------- Mobile Nav ---------------- */
-  function setMobileNav(open) {
-    $('#navMobile').classList.toggle('open', open);
-    $('#menuToggle').setAttribute('aria-expanded', String(open));
-    $('#menuToggleIcon use').setAttribute('href', open ? '#i-close' : '#i-menu');
-    syncNavHeight();
-  }
-  $('#menuToggle').addEventListener('click', () => {
-    setMobileNav(!$('#navMobile').classList.contains('open'));
-  });
-
-  /* ---------------- Config & Hours Hydration (zero fake links!) ---------------- */
-  function fmtHour(h) { return `${h % 12 || 12}:00 ${h < 12 ? 'am' : 'pm'}`; }
-  function updateOpenStatus(isOpen, closeHour = CFG.close || 22, openHour = CFG.open || 8) {
-    const msg = isOpen
-      ? `${t('openNow')} · ${state.lang === 'hi' ? `${closeHour > 12 ? closeHour - 12 : closeHour}:00 ${t('until')}` : `${t('until')} ${fmtHour(closeHour)}`}`
-      : `${t('closedNow')} · ${state.lang === 'hi' ? `${openHour}:00 ${t('opensAt')}` : `${t('opensAt')} ${fmtHour(openHour)}`}`;
-    $('#heroDot').classList.toggle('closed', !isOpen);
-    $('#heroStatusTxt').textContent = msg;
+    $('#headerStatusTxt').textContent = shortTxt;
+    $('#headerDot').classList.toggle('closed', !isOpen);
+    $('#heroStatusTxt').textContent = fullTxt;
+    $('#heroStatus').classList.toggle('closed', !isOpen);
+    $('#infoLiveBadge').textContent = shortTxt;
+    $('#infoLiveBadge').style.color = isOpen ? 'var(--yel)' : 'var(--muted)';
   }
 
-  function hydrateInfo() {
-    $('#demoStrip').classList.toggle('hidden', !CFG.demo);
-    $('#footerDemoNote').textContent = CFG.demo ? t('demoFooter') : '';
-    const hours = state.lang === 'hi' ? (CFG.hoursHi || CFG.hours) : CFG.hours;
-    $('#stripHours').textContent = hours;
-    $('#ctaMetaMenu').textContent = `${t('openDaily')} · ${hours}`;
-    $('#ctaMetaStory').textContent = `${t('openDaily')} · ${hours}`;
-    $('#footerHours').textContent = `${t('openDaily')} · ${hours} (IST)`;
+  function hydrateConfig() {
+    const addr = state.lang === 'hi' ? CFG.addressHi || CFG.address : CFG.address;
+    const hours = state.lang === 'hi' ? CFG.hoursHi || CFG.hours : CFG.hours;
+    $('#heroAddrMini').textContent = addr;
+    $('#visitTileHours').textContent = hours;
+    $('#visitTileAddr').textContent = addr;
+    $('#visitTilePhone').textContent = CFG.phone;
+    $('#ctaMetaMenu').textContent = `${hours} · ${addr}`;
+    $('#ctaMetaStory').textContent = `${hours} · ${addr}`;
+    $('#infoAddress').textContent = addr;
+    $('#infoHours').textContent = `${hours} (IST)`;
+    $('#infoPhoneLink').textContent = CFG.phone;
+    $('#infoPhoneLink').href = `tel:${String(CFG.phone).replace(/[^\d+]/g, '')}`;
+    $('#infoEmailLink').textContent = CFG.email;
+    $('#infoEmailLink').href = `mailto:${CFG.email}`;
+    $('#dirLink').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.address)}`;
+    $('#waChatLink').href = waLink(`Hi ${CFG.name}! I have a question about the cafe.`);
+    $('#igHeadline').textContent = `Follow along @${CFG.handle}`;
+    $('#igLink').href = CFG.instagramUrl || `https://instagram.com/${CFG.handle}`;
+    $('#footerIg').href = CFG.instagramUrl || `https://instagram.com/${CFG.handle}`;
     $('#footerName').textContent = CFG.fullName || 'Zuzuki Cafe';
-    $('#footerCopyName').textContent = CFG.fullName || 'Zuzuki Cafe';
-
-    // Coupon strip reflects ONLY real server-returned coupons
-    if (state.coupons.length) {
-      const c = state.coupons[0];
-      $('#stripOffer').textContent = `${c.code} — ${state.lang === 'hi' && c.labelHi ? c.labelHi : c.label}`;
-      $('#stripOfferNote').textContent = state.lang === 'hi' ? 'ऑर्डर ड्रॉअर में लागू करें' : 'Apply in your order drawer';
-    } else {
-      $('#stripOffer').textContent = t('noPromo');
-      $('#stripOfferNote').textContent = '';
+    $('#offerText').textContent = state.lang === 'hi' ? CFG.offer?.hi : CFG.offer?.en;
+    $('#copyCouponBtn').textContent = state.lang === 'hi' ? `कोड ${CFG.offer?.code || 'BREW10'}` : `Copy ${CFG.offer?.code || 'BREW10'}`;
+    if (CFG.special) {
+      $('#specialName').textContent = state.lang === 'hi' ? CFG.special.nameHi : CFG.special.name;
+      $('#specialNote').textContent = state.lang === 'hi' ? CFG.special.noteHi : CFG.special.note;
     }
-
-    const totalCats = state.categories.length;
-    $('#stripMenuCount').textContent =
-      state.lang === 'hi'
-        ? `${totalCats} श्रेणियों में ${state.menu.length} डिशें`
-        : `${state.menu.length} dishes across ${totalCats} sections`;
-
-    const spec = state.menuById.get(CFG.specialId || 'mango-cheesecake-jar');
-    if (spec) {
-      $('#specialName').textContent = state.lang === 'hi' ? spec.nameHi || spec.name : spec.name;
-      $('#specialNote').textContent = state.lang === 'hi' ? spec.descHi || spec.desc : spec.desc;
-      $('#specialPrice').textContent = money(spec.price);
-    }
-
-    // Contact list on Visit page (only shows fields that are actually configured!)
-    const rows = [
-      { label: t('hoursLabel'), val: `${hours} (IST)`, copy: false }
-    ];
-    if (CFG.address) rows.push({ label: t('addressLabel'), val: state.lang === 'hi' ? (CFG.addressHi || CFG.address) : CFG.address, copyKey: 'address' });
-    if (CFG.phone) rows.push({ label: t('phoneLabel'), val: CFG.phone, href: `tel:${String(CFG.phone).replace(/[^\d+]/g, '')}`, copyKey: 'phone' });
-    if (CFG.email) rows.push({ label: t('emailLabel'), val: CFG.email, href: `mailto:${CFG.email}`, copyKey: 'email' });
-
-    const contactList = $('#contactList');
-    contactList.innerHTML =
-      rows
-        .map((r) => {
-          const valHtml = r.href ? `<a href="${esc(r.href)}">${esc(r.val)}</a>` : `<span>${esc(r.val)}</span>`;
-          const btn = r.copyKey ? `<button class="copy-btn" type="button" data-copy="${esc(r.copyKey)}">${esc(t('copyBtn'))}</button>` : '';
-          return `<div class="info-row"><div><div class="tiny muted">${esc(r.label)}</div>${valHtml}</div>${btn}</div>`;
-        })
-        .join('') +
-      (!CFG.address && !CFG.phone && !CFG.email ? `<p class="tiny muted">${esc(t('contactUnset'))}</p>` : '');
-
-    // External action links only when configured
-    const linkParts = [];
-    if (CFG.address) {
-      linkParts.push(`<a class="btn btn-secondary btn-sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.address)}" target="_blank" rel="noopener noreferrer">${esc(t('directions'))}</a>`);
-    }
-    if (CFG.wa) {
-      const n = String(CFG.wa).replace(/\D/g, '');
-      linkParts.push(`<a class="btn btn-primary btn-sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${esc(t('whatsapp'))}</a>`);
-    }
-    $('#visitLinks').innerHTML = linkParts.join('');
-
-    const footerContact = [CFG.phone, CFG.email].filter(Boolean).join(' · ');
-    $('#footerContact').textContent = footerContact;
-
-    const hasIg = Boolean(CFG.instagramUrl);
-    $('#igStrip').classList.toggle('hidden', !hasIg);
-    $('#footerIg').classList.toggle('hidden', !hasIg);
-    if (hasIg) {
-      $('#igLink').href = CFG.instagramUrl;
-      $('#footerIg').href = CFG.instagramUrl;
-      $('#igHeadline').textContent = CFG.handle ? `@${CFG.handle}` : 'Instagram';
-    }
-    const gUrl = Boolean(CFG.googleReviewUrl);
-    $('#googleReviewLink').classList.toggle('hidden', !gUrl);
-    if (gUrl) $('#googleReviewLink').href = CFG.googleReviewUrl;
-
-    $('#cartApiBadge').textContent = state.apiLive ? t('apiLive') : t('apiOffline');
-
+    const milestones = CFG.story?.milestones || [];
+    $('#storyTimeline').innerHTML = milestones
+      .map(
+        (m) => `
+      <div class="tl-item rv in">
+        <div class="tl-year">${esc(m.year)}</div>
+        <div class="tl-text">${esc(state.lang === 'hi' ? m.hi : m.en)}</div>
+      </div>`
+      )
+      .join('');
+    // Set local IST fallback open status immediately
     const now = new Date();
     const h = now.getHours() + now.getMinutes() / 60;
-    updateOpenStatus(h >= (CFG.open || 8) && h < (CFG.close || 22));
+    updateOpenBadge(h >= (CFG.open || 8) && h < (CFG.close || 22));
   }
 
-  /* ---------------- Language ---------------- */
+  /* ---------------- Language switcher ---------------- */
   function applyLang() {
+    const dict = I18N[state.lang] || I18N.en;
     document.documentElement.lang = state.lang;
     $('#langBtn').textContent = state.lang === 'en' ? 'हिं' : 'EN';
     $$('[data-i18n]').forEach((el) => {
-      el.textContent = t(el.dataset.i18n);
+      const k = el.dataset.i18n;
+      if (dict[k]) {
+        if (dict[k].includes('<br>')) el.innerHTML = dict[k];
+        else el.textContent = dict[k];
+      }
     });
-    $('#searchInput').placeholder = t('searchPlaceholder');
-    $('#bn').placeholder = t('namePlaceholder');
-    $('#bp').placeholder = t('phonePlaceholder');
-    $('#bnote').placeholder = t('notePlaceholder');
-    $('#rName').placeholder = t('namePlaceholder');
-    $('#rDish').placeholder = t('dishPlaceholder');
-    $('#rComment').placeholder = t('reviewPlaceholder');
-    hydrateInfo();
+    $('#searchInput').placeholder = dict.searchPlaceholder;
+    $('#marqueeTrack').innerHTML = `<span>${esc(dict.marquee)}</span><span>${esc(dict.marquee)}</span>`;
+    $('#bn').placeholder = state.lang === 'hi' ? 'आपका नाम' : 'Your name';
+    $('#bnote').placeholder = state.lang === 'hi' ? 'जन्मदिन, विंडो सीट, एलर्जी…' : 'Birthday, laptop plug, allergies...';
+    hydrateConfig();
     renderCatChips();
     renderFeatured();
     renderMenu();
     renderGallery();
-    renderReviews();
     renderCart();
-    if (state.lastBookingReceipt) renderBookingReceipt(state.lastBookingReceipt);
+    moveNavPill();
   }
   $('#langBtn').addEventListener('click', () => {
     state.lang = state.lang === 'en' ? 'hi' : 'en';
@@ -489,79 +316,155 @@
     applyLang();
   });
 
-  /* ---------------- Clean URL Routing (+ legacy #/hash compatibility) ---------------- */
-  function normalizePath(raw) {
-    const clean = (raw || '/').split('?')[0].replace(/\/+$/, '') || '/';
-    return ROUTE_META[clean] ? clean : '/';
+  /* ---------------- Router & Sliding Nav Pill ---------------- */
+  const ROUTES = ['home', 'menu', 'story', 'gallery', 'visit'];
+  const TITLES = {
+    home: 'Zuzuki Cafe — Coffee, Chai & All-Day Bites',
+    menu: 'Menu · Zuzuki Cafe',
+    story: 'Our Story · Zuzuki Cafe',
+    gallery: 'Gallery · Zuzuki Cafe',
+    visit: 'Visit & Booking · Zuzuki Cafe'
+  };
+
+  function moveNavPill() {
+    const active = $(`#navLinks a[href="#/${state.route}"]`);
+    const pill = $('#navPill');
+    if (!active || !pill) return;
+    pill.style.width = `${active.offsetWidth}px`;
+    pill.style.transform = `translateX(${active.offsetLeft}px)`;
   }
 
-  function renderRoute(path, scrollTop = true) {
-    const norm = normalizePath(path);
-    state.route = norm;
-    const meta = ROUTE_META[norm];
-    Object.values(ROUTE_META).forEach((m) => {
-      $(`#pg-${m.id}`).classList.toggle('on', m.id === meta.id);
+  function applyRoute(instant = false) {
+    let p = (location.hash.replace(/^#\/?/, '') || 'home').toLowerCase();
+    if (!ROUTES.includes(p)) p = 'home';
+    state.route = p;
+    ROUTES.forEach((r) => {
+      const el = $(`#pg-${r}`);
+      if (el) el.classList.toggle('on', r === p);
     });
-    $$('a[data-route]').forEach((a) => {
-      if (a.dataset.route === norm) a.setAttribute('aria-current', 'page');
+    $$('#navLinks a').forEach((a) => {
+      const isCur = a.getAttribute('href') === `#/${p}`;
+      a.classList.toggle('on', isCur);
+      if (isCur) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    document.title = meta.title;
-    const descEl = $('meta[name="description"]');
-    if (descEl) descEl.setAttribute('content', meta.desc);
-    setMobileNav(false);
-    if (scrollTop) window.scrollTo(0, 0);
+    document.title = TITLES[p];
+    if (instant) window.scrollTo(0, 0);
+    else window.scrollTo({ top: 0, behavior: 'auto' });
+    requestAnimationFrame(() => {
+      moveNavPill();
+      observeReveals();
+    });
   }
 
+  let transitioning = false;
   document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[data-route]');
-    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a) return;
     e.preventDefault();
-    const target = normalizePath(link.dataset.route);
-    closeAllOverlays();
-    if (target !== location.pathname) history.pushState({}, '', target);
-    renderRoute(target, true);
+    const target = a.getAttribute('href');
+    const nextRoute = target.replace(/^#\/?/, '') || 'home';
+    closeCart();
+    if (nextRoute === state.route) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (RM || transitioning) {
+      location.hash = target;
+      return;
+    }
+    transitioning = true;
+    const cb = $('#cb');
+    cb.textContent = nextRoute.toUpperCase();
+    cb.style.transition = 'transform 0.36s cubic-bezier(0.76,0,0.24,1)';
+    cb.style.transform = 'translateY(0)';
+    setTimeout(() => {
+      location.hash = target;
+      cb.style.transform = 'translateY(-105%)';
+      setTimeout(() => {
+        cb.style.transition = 'none';
+        cb.style.transform = 'translateY(105%)';
+        transitioning = false;
+      }, 380);
+    }, 340);
   });
 
-  window.addEventListener('popstate', () => renderRoute(location.pathname, true));
+  window.addEventListener('hashchange', () => applyRoute(true));
+  window.addEventListener('resize', () => {
+    document.documentElement.style.setProperty('--nav-h', `${$('#siteHeader').offsetHeight}px`);
+    moveNavPill();
+  });
 
-  // Migrate legacy #/menu links cleanly
-  if (location.hash.startsWith('#/')) {
-    const mapped = normalizePath('/' + location.hash.slice(2));
-    history.replaceState({}, '', mapped);
+  /* ---------------- Safe Scroll Reveal (never leaves blank items!) ---------------- */
+  let io = null;
+  function observeReveals() {
+    const nodes = $$('.pg.on .card, .pg.on .rev-card, .pg.on .gi, .pg.on .val-card, .pg.on .tl-item');
+    if (RM || !('IntersectionObserver' in window)) {
+      nodes.forEach((n) => n.classList.add('in'));
+      return;
+    }
+    if (io) io.disconnect();
+    io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in');
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: '60px 0px 60px 0px' }
+    );
+    nodes.forEach((n, i) => {
+      if (!n.classList.contains('in')) {
+        n.classList.add('rv');
+        n.style.transitionDelay = `${Math.min((i % 4) * 45, 160)}ms`;
+        io.observe(n);
+      }
+    });
+    // Safety net: ensure nothing stays hidden even on unusual viewports
+    setTimeout(() => {
+      nodes.forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (r.top < window.innerHeight + 120) n.classList.add('in');
+      });
+    }, 450);
   }
 
   /* ---------------- Dish Rendering ---------------- */
-  function dietInfo(tag) {
-    if (tag === 'Egg') return { cls: 'egg', label: t('tagEgg') };
-    if (tag === 'Non-veg') return { cls: 'nonveg', label: t('tagNonveg') };
-    return { cls: '', label: t('tagVeg') };
+  function dietClass(tag) {
+    if (tag === 'Egg') return 'egg';
+    if (tag === 'Non-veg') return 'nonveg';
+    return 'veg';
   }
-  function qtyFor(itemId) {
+  function itemQtyInCart(itemId) {
     return state.cart.filter((l) => l.id === itemId).reduce((s, l) => s + l.qty, 0);
   }
   function cardHTML(item) {
     const name = state.lang === 'hi' ? item.nameHi || item.name : item.name;
     const desc = state.lang === 'hi' ? item.descHi || item.desc : item.desc;
-    const diet = dietInfo(item.tag);
-    const qty = qtyFor(item.id);
-    const hasOpts = item.addons && item.addons.length > 0;
+    const qty = itemQtyInCart(item.id);
+    const hasAddons = item.addons && item.addons.length > 0;
+    const isHot = item.badge === 'Bestseller' || item.badge === 'Signature' || item.badge === 'Must Try';
     return `
-      <article class="card">
-        <div class="card-img">
-          <img src="/${esc(item.image.replace(/^\//, ''))}" width="700" height="467" alt="${esc(name)}" loading="lazy">
-        </div>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="diet-label ${diet.cls}"><span class="diet-sq" aria-hidden="true"></span>${esc(diet.label)}</span>
-            <span>~${item.prepMins || 10} ${esc(t('minPrefix'))}</span>
+      <article class="card" data-id="${esc(item.id)}">
+        <div class="ph">
+          <img src="${esc(item.image)}" alt="${esc(name)}" loading="lazy">
+          <div class="ph-badges">
+            <span class="badge-pill${isHot ? ' hot' : ''}">${esc(item.badge || '')}</span>
+            <span class="diet-mark ${dietClass(item.tag)}" title="${esc(item.tag)}" aria-label="${esc(item.tag)}"></span>
           </div>
-          <h3 class="card-title">${esc(name)}</h3>
-          <p class="card-desc">${esc(desc)}</p>
-          <div class="card-foot">
+        </div>
+        <div class="cb">
+          <div class="cb-top">
+            <h3>${esc(name)}</h3>
+            <span class="prep-chip">~${item.prepMins || 10}m</span>
+          </div>
+          <p class="cb-desc">${esc(desc)}</p>
+          <div class="cb-foot">
             <span class="price">${money(item.price)}</span>
             <div class="card-actions">
-              ${hasOpts ? `<button class="opt-btn" type="button" data-customize="${esc(item.id)}">${esc(t('customize'))}</button>` : ''}
+              ${hasAddons ? `<button class="custom-btn" type="button" data-customize="${esc(item.id)}">${state.lang === 'hi' ? 'कस्टमाइज़' : 'Options'}</button>` : ''}
               ${
                 qty > 0
                   ? `<span class="stepper">
@@ -569,7 +472,7 @@
                       <b>${qty}</b>
                       <button type="button" data-quick-delta="1" data-id="${esc(item.id)}" aria-label="Add one">+</button>
                     </span>`
-                  : `<button class="add-btn" type="button" data-quick-delta="1" data-id="${esc(item.id)}">${esc(t('addBtn'))}</button>`
+                  : `<button class="add-btn" type="button" data-quick-delta="1" data-id="${esc(item.id)}">${state.lang === 'hi' ? '+ जोड़ें' : '+ Add'}</button>`
               }
             </div>
           </div>
@@ -578,65 +481,81 @@
   }
 
   function renderFeatured() {
-    $('#homeFeaturedGrid').innerHTML = state.menu.filter((m) => m.featured).slice(0, 6).map(cardHTML).join('');
+    const grid = $('#homeFeaturedGrid');
+    if (!grid) return;
+    const picks = state.menu.filter((m) => m.featured).slice(0, 6);
+    grid.innerHTML = picks.map(cardHTML).join('');
+    if (state.route === 'home') observeReveals();
   }
 
   function renderCatChips() {
-    const chips = [{ id: 'all', label: t('all') }].concat(
+    const wrap = $('#catChips');
+    if (!wrap) return;
+    const allLabel = state.lang === 'hi' ? 'सभी' : 'All';
+    const chips = [{ id: 'all', label: allLabel }].concat(
       state.categories.map((c) => ({ id: c.id, label: state.lang === 'hi' ? c.hi : c.en }))
     );
-    $('#catChips').innerHTML = chips
-      .map((c) => `<button class="chip${state.filterCat === c.id ? ' on' : ''}" type="button" role="tab" aria-selected="${state.filterCat === c.id}" data-cat="${esc(c.id)}">${esc(c.label)}</button>`)
+    wrap.innerHTML = chips
+      .map(
+        (c) =>
+          `<button class="chip${state.filterCat === c.id ? ' on' : ''}" type="button" role="tab" aria-selected="${state.filterCat === c.id}" data-cat="${esc(c.id)}">${esc(c.label)}</button>`
+      )
       .join('');
     $('#vegToggle').classList.toggle('veg-on', state.filterVeg);
     $('#vegToggle').setAttribute('aria-pressed', String(state.filterVeg));
   }
 
   function renderMenu() {
+    const wrap = $('#menuContainer');
+    if (!wrap) return;
     const q = state.filterQuery.trim().toLowerCase();
     const filtered = state.menu.filter((item) => {
       if (state.filterCat !== 'all' && item.category !== state.filterCat) return false;
       if (state.filterVeg && item.tag !== 'Veg') return false;
       if (q) {
-        const hay = `${item.name} ${item.nameHi || ''} ${item.desc} ${item.descHi || ''}`.toLowerCase();
+        const hay = `${item.name} ${item.nameHi || ''} ${item.desc} ${item.badge || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    $('#resultCount').textContent = `${filtered.length} ${filtered.length === 1 ? t('emptySearchOne') : t('emptySearch')}`;
+    $('#resultCount').textContent =
+      state.lang === 'hi' ? `${filtered.length} डिशेज़` : `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
 
     if (!filtered.length) {
-      $('#menuContainer').innerHTML = `<div class="empty-state">
-        <h3>${esc(t('noDishesTitle'))}</h3>
-        <p>${esc(t('noDishesBody'))}</p>
-        <button class="btn btn-secondary btn-sm" type="button" id="resetFiltersBtn">${esc(t('resetFilters'))}</button>
+      wrap.innerHTML = `<div class="empty-state">
+        <div class="H" style="font-size:18px;margin-bottom:6px">${state.lang === 'hi' ? 'कोई डिश नहीं मिली' : 'No dishes match'}</div>
+        <p style="margin:0 0 14px">${state.lang === 'hi' ? 'दूसरा फ़िल्टर आज़माएँ या खोज साफ़ करें।' : 'Try clearing your search or switching off Veg only.'}</p>
+        <button class="btn out sm" type="button" id="resetFiltersBtn">${state.lang === 'hi' ? 'फ़िल्टर साफ़ करें' : 'Reset filters'}</button>
       </div>`;
-      $('#resetFiltersBtn').onclick = () => {
-        state.filterCat = 'all';
-        state.filterVeg = false;
-        state.filterQuery = '';
-        $('#searchInput').value = '';
-        $('#searchClear').classList.remove('show');
-        renderCatChips();
-        renderMenu();
-      };
+      const rst = $('#resetFiltersBtn');
+      if (rst) rst.onclick = resetFilters;
       return;
     }
 
-    $('#menuContainer').innerHTML = state.categories
+    const html = state.categories
       .map((cat) => {
         const items = filtered.filter((i) => i.category === cat.id);
         if (!items.length) return '';
+        const title = state.lang === 'hi' ? cat.hi : cat.en;
         return `<div class="menu-cat-block">
-          <div class="menu-cat-head">
-            <h2>${esc(state.lang === 'hi' ? cat.hi : cat.en)}</h2>
-            <span class="menu-cat-count">(${items.length})</span>
-          </div>
+          <h2 class="menu-cat-title">${esc(title)} <span class="menu-cat-count">(${items.length})</span></h2>
           <div class="dish-grid">${items.map(cardHTML).join('')}</div>
         </div>`;
       })
       .join('');
+    wrap.innerHTML = html;
+    if (state.route === 'menu') observeReveals();
+  }
+
+  function resetFilters() {
+    state.filterCat = 'all';
+    state.filterVeg = false;
+    state.filterQuery = '';
+    $('#searchInput').value = '';
+    $('#searchClear').classList.remove('show');
+    renderCatChips();
+    renderMenu();
   }
 
   $('#catChips').addEventListener('click', (e) => {
@@ -664,30 +583,37 @@
     $('#searchInput').focus();
   });
 
-  /* ---------------- Cart Engine ---------------- */
-  const addonById = (id) => state.addons.find((a) => a.id === id);
-  const addonPrice = (id) => addonById(id)?.price || 0;
-  const addonName = (id) => {
-    const a = addonById(id);
-    return a ? (state.lang === 'hi' ? a.hi || a.en : a.en) : id;
-  };
-  const lineKey = (id, addons) => `${id}::${[...(addons || [])].sort().join(',')}`;
-
+  /* ---------------- Cart Engine (supports custom add-ons!) ---------------- */
+  function lineKey(id, addons) {
+    return `${id}::${[...(addons || [])].sort().join(',')}`;
+  }
+  function addonPrice(id) {
+    const found = state.addons.find((a) => a.id === id);
+    return found ? found.price : 0;
+  }
+  function addonName(id) {
+    const found = state.addons.find((a) => a.id === id);
+    if (!found) return id;
+    return state.lang === 'hi' ? found.hi || found.en : found.en;
+  }
   function addToCart(itemId, addons = []) {
     const item = state.menuById.get(itemId);
     if (!item) return;
     const key = lineKey(itemId, addons);
     const existing = state.cart.find((l) => l.key === key);
-    if (existing) existing.qty = Math.min(20, existing.qty + 1);
-    else state.cart.push({ key, id: itemId, addons: [...addons].sort(), qty: 1 });
+    if (existing) {
+      existing.qty = Math.min(20, existing.qty + 1);
+    } else {
+      state.cart.push({ key, id: itemId, addons: [...addons].sort(), qty: 1 });
+    }
     state.lastOrderReceipt = null;
     saveCart();
     refreshCartUI();
+    bumpBadge();
     const nm = state.lang === 'hi' ? item.nameHi || item.name : item.name;
-    toast(`${t('addedPrefix')} ${nm} · ${money(item.price + addons.reduce((s, a) => s + addonPrice(a), 0))}`);
+    toast(`${state.lang === 'hi' ? 'जोड़ा गया' : 'Added'} ${nm} · ${money(item.price + addons.reduce((s, a) => s + addonPrice(a), 0))}`);
   }
-
-  function adjustCart(itemId, delta, specificKey = null) {
+  function adjustItem(itemId, delta, specificKey = null) {
     if (specificKey) {
       const idx = state.cart.findIndex((l) => l.key === specificKey);
       if (idx >= 0) {
@@ -698,6 +624,7 @@
       addToCart(itemId, []);
       return;
     } else {
+      // Decrement last matching line for this item
       for (let i = state.cart.length - 1; i >= 0; i--) {
         if (state.cart[i].id === itemId) {
           state.cart[i].qty -= 1;
@@ -710,7 +637,13 @@
     saveCart();
     refreshCartUI();
   }
-
+  function bumpBadge() {
+    const b = $('#navCartCount');
+    b.classList.remove('bump');
+    void b.offsetWidth;
+    b.classList.add('bump');
+    setTimeout(() => b.classList.remove('bump'), 280);
+  }
   function cartTotals() {
     let count = 0;
     let subtotal = 0;
@@ -731,11 +664,11 @@
     const gst = Math.round(taxable * state.gstRate);
     return { count, subtotal, discount, gst, total: taxable + gst };
   }
-
   function refreshCartUI() {
     const { count, total } = cartTotals();
     $('#navCartCount').textContent = String(count);
-    $('#mobileCartSummary').textContent = `${count} ${count === 1 ? t('emptySearchOne') : t('emptySearch')} · ${money(total)}`;
+    $('#mobileCartSummary').textContent =
+      state.lang === 'hi' ? `${count} आइटम · ${money(total)}` : `${count} item${count === 1 ? '' : 's'} · ${money(total)}`;
     $('#mobileCartBar').classList.toggle('show', count > 0);
     renderFeatured();
     renderMenu();
@@ -745,51 +678,50 @@
   function renderCart() {
     const body = $('#cartBody');
     const foot = $('#cartFooter');
+    if (!body || !foot) return;
 
     if (state.lastOrderReceipt) {
       const o = state.lastOrderReceipt;
-      const typeLabel = o.orderType === 'dine-in' ? t('dineIn') : o.orderType === 'delivery' ? t('delivery') : t('pickup');
       body.innerHTML = `<div class="receipt-card">
-        <span class="eyebrow">${esc(t('orderConfirmed'))}</span>
+        <div class="eyebrow">Order Confirmed</div>
         <div class="receipt-ref">${esc(o.ref)}</div>
-        <div class="small muted">${esc(t('estReady'))} <strong>~${o.estMins} ${esc(t('minPrefix'))}</strong> · ${esc(typeLabel)}</div>
-        <div class="receipt-lines">
-          ${o.items.map((l) => `<div class="receipt-line"><span>${l.qty} × ${esc(l.name)}</span><strong>${money(l.lineTotal)}</strong></div>`).join('')}
+        <div style="font-size:14px;color:var(--muted)">Estimated ready in <strong>~${o.estMins} min</strong> · ${esc(o.orderType.toUpperCase())}</div>
+        <div style="border-top:1.5px dashed var(--line-soft);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:14px">
+          ${o.items.map((l) => `<div style="display:flex;justify-content:space-between"><span>${l.qty} × ${esc(l.name)}</span><strong>${money(l.lineTotal)}</strong></div>`).join('')}
         </div>
-        <div class="summary-rows">
-          <div class="summary-row"><span>${esc(t('subtotal'))}</span><span>${money(o.subtotal)}</span></div>
-          ${o.coupon ? `<div class="summary-row disc"><span>${esc(t('discount'))} (${esc(o.coupon.code)})</span><span>−${money(o.coupon.amount)}</span></div>` : ''}
-          <div class="summary-row"><span>${esc(t('gst'))}</span><span>${money(o.gst)}</span></div>
-          <div class="summary-row grand"><span>${esc(t('total'))}</span><span>${money(o.total)}</span></div>
-        </div>
-      </div>`;
-      foot.innerHTML = `<div class="receipt-actions">
-        ${o.whatsappUrl ? `<a class="btn btn-primary btn-block" href="${esc(o.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('sendWa'))}</a>` : ''}
-        <div class="receipt-actions-row">
-          <button class="btn btn-secondary btn-sm" id="copyOrderRefBtn" type="button">${esc(t('copyBtn'))} ${esc(o.ref)}</button>
-          <button class="btn btn-dark btn-sm" id="newOrderBtn" type="button">${esc(t('newOrder'))}</button>
+        <div class="summary-rows" style="padding-bottom:0">
+          <div class="summary-row"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
+          ${o.coupon ? `<div class="summary-row disc"><span>Coupon (${esc(o.coupon.code)})</span><span>−${money(o.coupon.amount)}</span></div>` : ''}
+          <div class="summary-row"><span>GST (5%)</span><span>${money(o.gst)}</span></div>
+          <div class="summary-row grand"><span>Total</span><span>${money(o.total)}</span></div>
         </div>
       </div>`;
-      $('#copyOrderRefBtn').onclick = () => copyText(o.ref, `${t('copiedTxt')}: ${o.ref}`);
-      $('#newOrderBtn').onclick = () => { state.lastOrderReceipt = null; renderCart(); };
+      foot.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;padding-top:12px">
+        <a class="btn red" href="${esc(o.whatsappUrl)}" target="_blank" rel="noopener noreferrer" style="width:100%">Send order on WhatsApp ↗</a>
+        <div style="display:flex;gap:8px">
+          <button class="btn out sm" id="copyOrderRefBtn" type="button" style="flex:1">Copy ${esc(o.ref)}</button>
+          <button class="btn ink sm" id="newOrderBtn" type="button" style="flex:1">New order</button>
+        </div>
+      </div>`;
+      $('#copyOrderRefBtn').onclick = () => copyText(o.ref, `Copied ${o.ref}`);
+      $('#newOrderBtn').onclick = () => {
+        state.lastOrderReceipt = null;
+        renderCart();
+      };
       return;
     }
 
     if (!state.cart.length) {
-      body.innerHTML = `<div class="empty-state">
-        <svg class="ico ico-lg" aria-hidden="true"><use href="#i-cup"/></svg>
-        <h3>${esc(t('emptyCartTitle'))}</h3>
-        <p>${esc(t('emptyCartBody'))}</p>
+      body.innerHTML = `<div class="empty-state" style="margin-top:24px">
+        <div style="font-size:32px;margin-bottom:8px">☕</div>
+        <div class="H" style="font-size:17px">${state.lang === 'hi' ? 'आपका ऑर्डर खाली है' : 'Your cup is empty'}</div>
+        <p style="font-size:14px;margin:6px 0 0">${state.lang === 'hi' ? 'मेन्यू से कुछ स्वादिष्ट चुनें।' : 'Add coffee, chai, or plates from the menu to get started.'}</p>
       </div>`;
-      foot.innerHTML = `<a class="btn btn-primary btn-block" href="/menu" data-route="/menu">${esc(t('browseMenu'))}</a>`;
+      foot.innerHTML = `<a class="btn red" href="#/menu" style="width:100%;margin-top:10px">${state.lang === 'hi' ? 'मेन्यू देखें' : 'Browse the menu →'}</a>`;
       return;
     }
 
     const { subtotal, discount, gst, total } = cartTotals();
-    const couponHint = state.coupons.length
-      ? `${t('promoHint')} ${state.coupons.map((c) => c.code).join(', ')}`
-      : t('noPromo');
-
     body.innerHTML =
       state.cart
         .map((line) => {
@@ -800,7 +732,7 @@
           const addonsTxt = (line.addons || []).map((a) => `+${addonName(a)}`).join(', ');
           return `<div class="cart-line">
             <div>
-              <div class="cart-line-name">${esc(nm)}</div>
+              <div style="font-weight:700;font-size:15px">${esc(nm)}</div>
               ${addonsTxt ? `<div class="cart-line-meta">${esc(addonsTxt)}</div>` : ''}
               <div class="cart-line-meta">${money(unit)} × ${line.qty} = <strong>${money(unit * line.qty)}</strong></div>
             </div>
@@ -814,44 +746,33 @@
         .join('') +
       `<div class="cart-extras">
         <div class="choice-row" id="orderTypeRow">
-          ${[
-            ['pickup', t('pickup')],
-            ['dine-in', t('dineIn')],
-            ['delivery', t('delivery')]
-          ]
-            .map(([k, lbl]) => `<button class="chip${state.orderType === k ? ' on' : ''}" type="button" data-otype="${k}" aria-pressed="${state.orderType === k}">${esc(lbl)}</button>`)
+          ${['pickup', 'dine-in', 'delivery']
+            .map(
+              (t) =>
+                `<button class="chip${state.orderType === t ? ' on' : ''}" type="button" data-otype="${t}">${t === 'dine-in' ? 'Dine-in' : t[0].toUpperCase() + t.slice(1)}</button>`
+            )
             .join('')}
         </div>
-        ${state.orderType === 'dine-in' ? `<input class="input-sm" id="ordTable" type="text" maxlength="10" placeholder="${esc(t('tablePlaceholder'))}">` : ''}
-        <input class="input-sm" id="ordName" type="text" maxlength="50" placeholder="${esc(t('ordNamePlaceholder'))}">
-        <input class="input-sm" id="ordNote" type="text" maxlength="160" placeholder="${esc(t('ordNotePlaceholder'))}">
-        ${
-          state.coupons.length
-            ? `<div class="coupon-row">
-                <input class="input-sm" id="couponInput" type="text" maxlength="16" placeholder="${esc(t('couponPlaceholder'))}" value="${esc(state.couponCode)}" aria-label="${esc(t('couponPlaceholder'))}">
-                <button class="btn btn-secondary btn-sm" id="applyCouponBtn" type="button">${esc(t('applyBtn'))}</button>
-              </div>
-              <div class="coupon-msg${state.couponInfo ? ' ok' : ''}">${
-                state.couponInfo
-                  ? `${esc(state.couponInfo.code)}: ${esc(state.lang === 'hi' && state.couponInfo.labelHi ? state.couponInfo.labelHi : state.couponInfo.label)}`
-                  : esc(couponHint)
-              }</div>`
-            : ''
-        }
+        ${state.orderType === 'dine-in' ? `<input id="ordTable" type="text" maxlength="10" placeholder="Table number (optional)" style="border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg-elev);font-size:14px">` : ''}
+        <input id="ordName" type="text" maxlength="50" placeholder="${state.lang === 'hi' ? 'आपका नाम (वैकल्पिक)' : 'Your name (optional)'}" style="border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg-elev);font-size:14px">
+        <input id="ordNote" type="text" maxlength="160" placeholder="${state.lang === 'hi' ? 'कम शक्कर, बिना बर्फ़…' : 'Less sugar, no ice, spice note...'}" style="border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg-elev);font-size:14px">
+        <div class="coupon-row">
+          <input id="couponInput" type="text" maxlength="16" placeholder="Promo code (BREW10)" value="${esc(state.coupon)}">
+          <button class="btn out sm" id="applyCouponBtn" type="button">Apply</button>
+        </div>
+        <div id="couponMsg" style="font-size:12.5px;color:${state.couponInfo ? 'var(--veg)' : 'var(--muted)'}">${state.couponInfo ? `Applied ${esc(state.couponInfo.code)}: ${esc(state.couponInfo.label)}` : 'Try BREW10 (10% off ₹200+) or FIRSTCUP (₹50 off)'}</div>
       </div>`;
 
     foot.innerHTML = `<div class="summary-rows">
-      <div class="summary-row"><span>${esc(t('subtotal'))}</span><span>${money(subtotal)}</span></div>
-      ${discount ? `<div class="summary-row disc"><span>${esc(t('discount'))} (${esc(state.couponInfo.code)})</span><span>−${money(discount)}</span></div>` : ''}
-      <div class="summary-row"><span>${esc(t('gst'))}</span><span>${money(gst)}</span></div>
-      <div class="summary-row grand"><span>${esc(t('total'))}</span><span>${money(total)}</span></div>
+      <div class="summary-row"><span>${state.lang === 'hi' ? 'सबटोटल' : 'Subtotal'}</span><span>${money(subtotal)}</span></div>
+      ${discount ? `<div class="summary-row disc"><span>Discount (${esc(state.couponInfo.code)})</span><span>−${money(discount)}</span></div>` : ''}
+      <div class="summary-row"><span>GST (5%)</span><span>${money(gst)}</span></div>
+      <div class="summary-row grand"><span>${state.lang === 'hi' ? 'कुल' : 'Total'}</span><span>${money(total)}</span></div>
     </div>
-    <button class="btn btn-primary btn-block" id="placeOrderBtn" type="button" ${state.apiLive ? '' : 'disabled'}>${esc(t('placeOrder'))}</button>`;
+    <button class="btn red" id="placeOrderBtn" type="button" style="width:100%">${state.lang === 'hi' ? 'ऑर्डर पक्का करें और भेजें →' : 'Place order & get receipt →'}</button>`;
 
-    const applyBtn = $('#applyCouponBtn');
-    if (applyBtn) applyBtn.onclick = () => applyCoupon($('#couponInput').value);
-    const placeBtn = $('#placeOrderBtn');
-    if (placeBtn) placeBtn.onclick = submitOrder;
+    $('#applyCouponBtn').onclick = () => applyCoupon($('#couponInput').value);
+    $('#placeOrderBtn').onclick = submitOrder;
     $('#orderTypeRow').addEventListener('click', (e) => {
       const b = e.target.closest('[data-otype]');
       if (!b) return;
@@ -862,17 +783,29 @@
 
   function applyCoupon(raw) {
     const code = String(raw || '').trim().toUpperCase();
-    if (!code) { state.couponCode = ''; state.couponInfo = null; renderCart(); return; }
-    const found = state.coupons.find((c) => c.code === code);
-    if (!found) { toast(t('invalidPromo')); return; }
-    const { subtotal } = cartTotals();
-    if (subtotal < found.minSubtotal) {
-      toast(`${found.code}: min ${money(found.minSubtotal)}`);
+    const COUPONS = {
+      BREW10: { code: 'BREW10', percent: 10, minSubtotal: 200, label: '10% off orders ₹200+' },
+      FIRSTCUP: { code: 'FIRSTCUP', flat: 50, minSubtotal: 150, label: '₹50 off orders ₹150+' }
+    };
+    if (!code) {
+      state.coupon = '';
+      state.couponInfo = null;
+      renderCart();
       return;
     }
-    state.couponCode = code;
-    state.couponInfo = found;
-    toast(`${found.code} applied`);
+    const c = COUPONS[code];
+    const { subtotal } = cartTotals();
+    if (!c) {
+      toast(`Invalid promo code "${code}"`);
+      return;
+    }
+    if (subtotal < c.minSubtotal) {
+      toast(`${code} needs ₹${c.minSubtotal}+ subtotal`);
+      return;
+    }
+    state.coupon = code;
+    state.couponInfo = c;
+    toast(`Coupon ${code} applied!`);
     renderCart();
   }
 
@@ -880,42 +813,53 @@
     const btn = $('#placeOrderBtn');
     if (!btn || !state.cart.length) return;
     btn.disabled = true;
-    btn.textContent = t('creatingReceipt');
+    btn.textContent = state.lang === 'hi' ? 'ऑर्डर बन रहा है…' : 'Creating receipt...';
+
+    const payload = {
+      orderType: state.orderType,
+      customerName: ($('#ordName')?.value || '').trim(),
+      tableNo: ($('#ordTable')?.value || '').trim(),
+      note: ($('#ordNote')?.value || '').trim(),
+      coupon: state.couponInfo ? state.couponInfo.code : '',
+      items: state.cart.map((l) => ({ id: l.id, qty: l.qty, addons: l.addons || [] }))
+    };
+
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderType: state.orderType,
-          customerName: ($('#ordName')?.value || '').trim(),
-          tableNo: ($('#ordTable')?.value || '').trim(),
-          note: ($('#ordNote')?.value || '').trim(),
-          coupon: state.couponInfo ? state.couponInfo.code : '',
-          items: state.cart.map((l) => ({ id: l.id, qty: l.qty, addons: l.addons || [] }))
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        toast(data.error || t('orderOfflineErr'));
+        toast(data.error || 'Could not place order.');
         btn.disabled = false;
-        btn.textContent = t('placeOrder');
+        btn.textContent = 'Place order & get receipt →';
         return;
       }
       state.lastOrderReceipt = data.order;
       state.cart = [];
-      state.couponCode = '';
+      state.coupon = '';
       state.couponInfo = null;
       saveCart();
       refreshCartUI();
-      toast(`${t('orderConfirmed')}: ${data.order.ref}`);
+      toast(`Order ${data.order.ref} ready!`);
     } catch {
-      toast(t('orderOfflineErr'));
+      // Offline graceful fallback straight to WhatsApp
+      const { total } = cartTotals();
+      const lines = state.cart.map((l) => {
+        const it = state.menuById.get(l.id);
+        return `• ${l.qty} × ${it ? it.name : l.id}`;
+      });
+      const url = waLink(`Hi ${CFG.name}! Order:\n${lines.join('\n')}\nTotal: ${money(total)}`);
+      window.open(url, '_blank', 'noopener,noreferrer');
       btn.disabled = false;
-      btn.textContent = t('placeOrder');
+      btn.textContent = 'Place order & get receipt →';
+      toast('Opened WhatsApp checkout.');
     }
   }
 
-  /* ---------------- Customize Modal ---------------- */
+  /* ---------------- Customize Dish Modal ---------------- */
   function openCustomize(itemId) {
     const item = state.menuById.get(itemId);
     if (!item) return;
@@ -923,20 +867,24 @@
     state.modalAddons = new Set();
     $('#addonModalTitle').textContent = state.lang === 'hi' ? item.nameHi || item.name : item.name;
     $('#addonModalDesc').textContent = state.lang === 'hi' ? item.descHi || item.desc : item.desc;
-    const opts = (item.addons || []).map(addonById).filter(Boolean);
+    const opts = (item.addons || [])
+      .map((aid) => state.addons.find((a) => a.id === aid))
+      .filter(Boolean);
     $('#addonOptions').innerHTML = opts
       .map(
-        (a) => `<label class="addon-opt">
-          <span class="addon-left">
-            <input type="checkbox" value="${esc(a.id)}">
-            <span>${esc(state.lang === 'hi' ? a.hi || a.en : a.en)}</span>
-          </span>
-          <strong>+${money(a.price)}</strong>
-        </label>`
+        (a) => `
+      <label class="addon-opt">
+        <span class="addon-left">
+          <input type="checkbox" value="${esc(a.id)}">
+          <span>${esc(state.lang === 'hi' ? a.hi || a.en : a.en)}</span>
+        </span>
+        <strong>+${money(a.price)}</strong>
+      </label>`
       )
       .join('');
     updateModalPrice();
-    openDialog($('#addonModal'), '#addonClose');
+    $('#addonModal').classList.add('on');
+    $('#addonClose').focus();
   }
   function updateModalPrice() {
     if (!state.modalItem) return;
@@ -944,59 +892,100 @@
     $('#addonModalPrice').textContent = money(state.modalItem.price + extra);
   }
   $('#addonOptions').addEventListener('change', (e) => {
-    if (e.target.type !== 'checkbox') return;
-    if (e.target.checked) state.modalAddons.add(e.target.value);
-    else state.modalAddons.delete(e.target.value);
+    const cb = e.target;
+    if (cb.type !== 'checkbox') return;
+    if (cb.checked) state.modalAddons.add(cb.value);
+    else state.modalAddons.delete(cb.value);
     updateModalPrice();
   });
   $('#addonConfirmBtn').addEventListener('click', () => {
-    if (state.modalItem) addToCart(state.modalItem.id, [...state.modalAddons]);
-    closeAllOverlays();
+    if (!state.modalItem) return;
+    addToCart(state.modalItem.id, [...state.modalAddons]);
+    $('#addonModal').classList.remove('on');
   });
-  $('#addonClose').addEventListener('click', closeAllOverlays);
-  $('#addonModal').addEventListener('click', (e) => { if (e.target === $('#addonModal')) closeAllOverlays(); });
+  $('#addonClose').addEventListener('click', () => $('#addonModal').classList.remove('on'));
+  $('#addonModal').addEventListener('click', (e) => {
+    if (e.target === $('#addonModal')) $('#addonModal').classList.remove('on');
+  });
 
-  /* ---------------- Drawer & Global Clicks ---------------- */
+  /* ---------------- Cart Drawer Open/Close ---------------- */
   function openCart() {
+    $('#cart').classList.add('open');
     $('#ovl').classList.add('on');
-    openDialog($('#cart'), '#closeCartBtn');
+    $('#cart').setAttribute('aria-hidden', 'false');
+    $('#closeCartBtn').focus();
+  }
+  function closeCart() {
+    $('#cart').classList.remove('open');
+    $('#ovl').classList.remove('on');
+    $('#cart').setAttribute('aria-hidden', 'true');
   }
   $('#openCartBtn').addEventListener('click', openCart);
-  $('#closeCartBtn').addEventListener('click', closeAllOverlays);
-  $('#ovl').addEventListener('click', closeAllOverlays);
+  $('#closeCartBtn').addEventListener('click', closeCart);
+  $('#ovl').addEventListener('click', closeCart);
 
+  /* Global delegated clicks for add/customize/open-cart */
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-open-cart]')) { openCart(); return; }
+    if (e.target.closest('[data-open-cart]')) {
+      openCart();
+      return;
+    }
     const cust = e.target.closest('[data-customize]');
-    if (cust) { openCustomize(cust.dataset.customize); return; }
+    if (cust) {
+      openCustomize(cust.dataset.customize);
+      return;
+    }
     const qd = e.target.closest('[data-quick-delta]');
-    if (qd) { adjustCart(qd.dataset.id, Number(qd.dataset.quickDelta)); return; }
+    if (qd) {
+      adjustItem(qd.dataset.id, Number(qd.dataset.quickDelta));
+      return;
+    }
     const ld = e.target.closest('[data-line-delta]');
-    if (ld) { adjustCart('', Number(ld.dataset.lineDelta), ld.dataset.lineKey); return; }
+    if (ld) {
+      adjustItem('', Number(ld.dataset.lineDelta), ld.dataset.lineKey);
+      return;
+    }
     const cp = e.target.closest('[data-copy]');
-    if (cp && CFG[cp.dataset.copy]) copyText(CFG[cp.dataset.copy], t('copiedTxt'));
+    if (cp) {
+      const k = cp.dataset.copy;
+      if (CFG[k]) copyText(CFG[k], `Copied ${k}!`);
+    }
   });
 
-  $('#specialAddBtn').addEventListener('click', () => addToCart(CFG.specialId || 'mango-cheesecake-jar', []));
+  $('#specialAddBtn').addEventListener('click', () => {
+    if (CFG.special?.id) addToCart(CFG.special.id, []);
+  });
+
+  $('#copyCouponBtn').addEventListener('click', () => {
+    const code = CFG.offer?.code || 'BREW10';
+    copyText(code, `Promo code ${code} copied!`);
+    state.coupon = code;
+  });
 
   async function copyText(text, label) {
-    try { await navigator.clipboard.writeText(text); toast(label || t('copiedTxt')); }
-    catch { toast(text); }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(label || 'Copied!');
+    } catch {
+      toast(text);
+    }
   }
 
   /* ---------------- Gallery & Lightbox ---------------- */
   function renderGallery() {
+    const grid = $('#galleryGrid');
+    if (!grid) return;
     state.lbList = GALLERY_ITEMS.filter((g) => state.galCat === 'all' || g.cat === state.galCat);
-    $('#galleryGrid').innerHTML = state.lbList
+    grid.innerHTML = state.lbList
       .map(
-        (g, i) => `<figure class="gi">
-          <button class="gi-btn" type="button" data-gi="${i}">
-            <div class="gi-img"><img src="${esc(g.src)}" width="700" height="467" alt="${esc(state.lang === 'hi' ? g.hi : g.en)}" loading="lazy"></div>
-            <figcaption>${esc(state.lang === 'hi' ? g.hi : g.en)}</figcaption>
-          </button>
-        </figure>`
+        (g, i) => `
+      <figure class="gi" data-gi="${i}" style="margin:0 0 18px">
+        <img src="${esc(g.src)}" alt="${esc(state.lang === 'hi' ? g.hi : g.en)}" loading="lazy">
+        <figcaption class="cap">${esc(state.lang === 'hi' ? g.hi : g.en)}</figcaption>
+      </figure>`
       )
       .join('');
+    if (state.route === 'gallery') observeReveals();
   }
   $('#galFilters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-gcat]');
@@ -1006,11 +995,11 @@
     renderGallery();
   });
   $('#galleryGrid').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-gi]');
-    if (!b) return;
-    showLightbox(Number(b.dataset.gi), true);
+    const gi = e.target.closest('[data-gi]');
+    if (!gi) return;
+    showLightbox(Number(gi.dataset.gi));
   });
-  function showLightbox(idx, shouldTrap = false) {
+  function showLightbox(idx) {
     if (!state.lbList.length) return;
     state.lbIndex = (idx + state.lbList.length) % state.lbList.length;
     const item = state.lbList[state.lbIndex];
@@ -1018,82 +1007,77 @@
     $('#lbi').src = item.src;
     $('#lbi').alt = cap;
     $('#lbc').textContent = `${cap} (${state.lbIndex + 1} / ${state.lbList.length})`;
-    if (shouldTrap) openDialog($('#lb'), '#lbx');
+    $('#lb').classList.add('on');
+    $('#lbx').focus();
   }
-  $('#lbx').onclick = closeAllOverlays;
+  $('#lbx').onclick = () => $('#lb').classList.remove('on');
   $('#lbp').onclick = () => showLightbox(state.lbIndex - 1);
   $('#lbn').onclick = () => showLightbox(state.lbIndex + 1);
-  $('#lb').addEventListener('click', (e) => { if (e.target === $('#lb')) closeAllOverlays(); });
-
-  let tx = 0;
-  $('#lb').addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; });
+  $('#lb').addEventListener('click', (e) => {
+    if (e.target === $('#lb')) $('#lb').classList.remove('on');
+  });
+  let touchX = 0;
+  $('#lb').addEventListener('touchstart', (e) => (touchX = e.touches[0].clientX));
   $('#lb').addEventListener('touchend', (e) => {
-    const d = e.changedTouches[0].clientX - tx;
+    const d = e.changedTouches[0].clientX - touchX;
     if (Math.abs(d) > 48) showLightbox(state.lbIndex + (d < 0 ? 1 : -1));
   });
-
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeAllOverlays(); setMobileNav(false); }
+    if (e.key === 'Escape') {
+      closeCart();
+      $('#lb').classList.remove('on');
+      $('#addonModal').classList.remove('on');
+      $('#reviewModal').classList.remove('on');
+    }
     if ($('#lb').classList.contains('on')) {
       if (e.key === 'ArrowRight') showLightbox(state.lbIndex + 1);
       if (e.key === 'ArrowLeft') showLightbox(state.lbIndex - 1);
     }
   });
 
-  /* ---------------- Reviews (Honest empty state when 0 reviews) ---------------- */
+  /* ---------------- Reviews (Live /api/reviews) ---------------- */
   function renderReviews() {
-    const summaryEl = $('#reviewSummary');
-    const wrap = $('#reviewsContainer');
-    if (!state.reviews.length) {
-      summaryEl.textContent = t('noReviewsTitle');
-      wrap.innerHTML = `<div class="empty-state">
-        <h3>${esc(t('noReviewsTitle'))}</h3>
-        <p>${esc(t('noReviewsBody'))}</p>
-      </div>`;
-      return;
-    }
-    summaryEl.textContent = `★ ${state.reviewAvg.toFixed(1)} · ${state.reviewCount}`;
-    wrap.innerHTML = `<div class="reviews-grid">${state.reviews
+    $('#reviewSummary').textContent = `★ ${state.reviewAvg.toFixed(1)} · ${state.reviewCount} review${state.reviewCount === 1 ? '' : 's'}`;
+    $('#heroRatingBadge').textContent = `★ ${state.reviewAvg.toFixed(1)} · Chikmagalur roast · Est. 2021`;
+    $('#reviewsGrid').innerHTML = state.reviews
       .slice(0, 6)
       .map(
-        (r) => `<article class="rev-card">
-          <div>
-            <div class="stars" aria-label="${r.rating} / 5">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
-            <p class="rev-quote">“${esc(r.comment)}”</p>
-          </div>
-          <div class="rev-foot">
-            <strong>${esc(r.name)}</strong>
-            <span class="muted">${esc(r.dish || '')}</span>
-          </div>
-        </article>`
+        (r) => `
+      <article class="rev-card">
+        <div>
+          <div class="stars" aria-label="${r.rating} stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          <p class="rev-quote" style="margin-top:10px">“${esc(r.comment)}”</p>
+        </div>
+        <div class="rev-foot">
+          <span class="rev-name">${esc(r.name)}</span>
+          <span class="rev-dish">${esc(r.dish || 'Coffee & Bites')}</span>
+        </div>
+      </article>`
       )
-      .join('')}</div>`;
+      .join('');
+    if (state.route === 'home') observeReveals();
   }
 
   $('#openReviewBtn').addEventListener('click', () => {
     $('#rMsg').textContent = '';
-    openDialog($('#reviewModal'), '#rName');
+    $('#reviewModal').classList.add('on');
+    $('#rName').focus();
   });
-  $('#reviewClose').addEventListener('click', closeAllOverlays);
-  $('#reviewModal').addEventListener('click', (e) => { if (e.target === $('#reviewModal')) closeAllOverlays(); });
-
+  $('#reviewClose').addEventListener('click', () => $('#reviewModal').classList.remove('on'));
+  $('#reviewModal').addEventListener('click', (e) => {
+    if (e.target === $('#reviewModal')) $('#reviewModal').classList.remove('on');
+  });
   $('#starPicker').addEventListener('click', (e) => {
     const b = e.target.closest('[data-star]');
     if (!b) return;
     state.reviewRating = Number(b.dataset.star);
-    $$('#starPicker button').forEach((s) => {
-      const on = Number(s.dataset.star) <= state.reviewRating;
-      s.classList.toggle('on', on);
-      s.setAttribute('aria-pressed', String(on));
-    });
+    $$('#starPicker button').forEach((s) => s.classList.toggle('on', Number(s.dataset.star) <= state.reviewRating));
   });
-
   $('#reviewForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('#reviewSubmit');
     const msg = $('#rMsg');
     msg.className = 'form-status';
-    msg.textContent = '';
     btn.disabled = true;
     try {
       const res = await fetch('/api/reviews', {
@@ -1110,7 +1094,7 @@
       const data = await res.json();
       if (!res.ok || !data.ok) {
         msg.className = 'form-status err';
-        msg.textContent = data.error || t('reviewErr');
+        msg.textContent = data.error || 'Please check your review details.';
         btn.disabled = false;
         return;
       }
@@ -1120,17 +1104,17 @@
       renderReviews();
       $('#reviewForm').reset();
       state.reviewRating = 5;
-      $$('#starPicker button').forEach((s) => { s.classList.add('on'); s.setAttribute('aria-pressed', 'true'); });
-      closeAllOverlays();
-      toast(t('reviewThanks'));
+      $$('#starPicker button').forEach((s) => s.classList.add('on'));
+      $('#reviewModal').classList.remove('on');
+      toast('Thanks for sharing your review!');
     } catch {
       msg.className = 'form-status err';
-      msg.textContent = t('reviewErr');
+      msg.textContent = 'Could not submit right now. Please try again.';
     }
     btn.disabled = false;
   });
 
-  /* ---------------- Booking Form ---------------- */
+  /* ---------------- Booking Form (POST /api/bookings) ---------------- */
   const todayStr = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1143,34 +1127,18 @@
     const b = e.target.closest('[data-seat]');
     if (!b) return;
     state.selectedSeating = b.dataset.seat;
-    $$('#seatingChips .chip').forEach((c) => {
-      const on = c === b;
-      c.classList.toggle('on', on);
-      c.setAttribute('aria-pressed', String(on));
-    });
+    $$('#seatingChips .chip').forEach((c) => c.classList.toggle('on', c === b));
   });
-
-  function renderBookingReceipt(b) {
-    const seatLabel = b.seating === 'window' ? t('seatWindow') : b.seating === 'outdoor' ? t('seatOutdoor') : t('seatIndoor');
-    $('#bookingReceipt').innerHTML = `<div class="receipt-card">
-      <span class="eyebrow">${esc(t('bookingSaved'))}</span>
-      <div class="receipt-ref">${esc(b.ref)}</div>
-      <div class="small"><strong>${esc(b.name)}</strong> · ${b.guests} ${esc(b.guests === 1 ? t('guestWord') : t('guestsWord'))} (${esc(seatLabel)})<br>${esc(b.date)} · ${esc(b.time)}</div>
-      <div class="visit-links">
-        ${b.whatsappUrl ? `<a class="btn btn-primary btn-sm" href="${esc(b.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('sendWa'))}</a>` : ''}
-        <button class="btn btn-secondary btn-sm" type="button" id="copyBookRefBtn">${esc(t('copyBtn'))} ${esc(b.ref)}</button>
-      </div>
-    </div>`;
-    $('#copyBookRefBtn').onclick = () => copyText(b.ref, `${t('copiedTxt')}: ${b.ref}`);
-  }
 
   $('#bookingForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('#bsend');
     const msg = $('#bmsg');
+    const receipt = $('#bookingReceipt');
     msg.className = 'form-status';
     msg.textContent = '';
-    $('#bookingReceipt').innerHTML = '';
+    receipt.innerHTML = '';
+
     btn.disabled = true;
     try {
       const res = await fetch('/api/bookings', {
@@ -1190,21 +1158,30 @@
       const data = await res.json();
       if (!res.ok || !data.ok) {
         msg.className = 'form-status err';
-        msg.textContent = data.error || t('bookingErr');
+        msg.textContent = data.error || 'Please check your booking details.';
         btn.disabled = false;
         return;
       }
-      state.lastBookingReceipt = data.booking;
-      renderBookingReceipt(data.booking);
-      toast(`${t('bookingSaved')}: ${data.booking.ref}`);
+      const b = data.booking;
+      receipt.innerHTML = `<div class="receipt-card">
+        <div class="eyebrow">Table Request Saved</div>
+        <div class="receipt-ref">${esc(b.ref)}</div>
+        <div style="font-size:14.5px"><strong>${esc(b.name)}</strong> · ${b.guests} guest${b.guests === 1 ? '' : 's'} (${esc(b.seating)})<br>${esc(b.date)} at ${esc(b.time)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+          <a class="btn red sm" href="${esc(b.whatsappUrl)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp ↗</a>
+          <button class="btn out sm" type="button" id="copyBookRefBtn">Copy ${esc(b.ref)}</button>
+        </div>
+      </div>`;
+      $('#copyBookRefBtn').onclick = () => copyText(b.ref, `Copied ${b.ref}`);
+      toast(`Booking ${b.ref} confirmed!`);
     } catch {
       msg.className = 'form-status err';
-      msg.textContent = t('bookingErr');
+      msg.textContent = 'Offline fallback — please confirm directly on WhatsApp.';
     }
     btn.disabled = false;
   });
 
-  /* ---------------- Reference Lookup ---------------- */
+  /* ---------------- Order / Booking Reference Lookup ---------------- */
   $('#lookupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const ref = $('#lookupInput').value.trim().toUpperCase();
@@ -1212,31 +1189,93 @@
     out.className = 'form-status';
     if (!/^(ZZK|TBL)-[A-Z0-9]{5}$/.test(ref)) {
       out.className = 'form-status err';
-      out.textContent = t('invalidRef');
+      out.textContent = 'Use format ZZK-AB12C or TBL-XY34Z.';
       return;
     }
-    out.textContent = t('checking');
-    const url = ref.startsWith('ZZK-') ? `/api/orders?ref=${encodeURIComponent(ref)}` : `/api/bookings?ref=${encodeURIComponent(ref)}`;
+    out.textContent = 'Checking...';
+    const endpoint = ref.startsWith('ZZK-') ? `/api/orders?ref=${encodeURIComponent(ref)}` : `/api/bookings?ref=${encodeURIComponent(ref)}`;
     try {
-      const res = await fetch(url);
+      const res = await fetch(endpoint);
       const data = await res.json();
       if (!res.ok || !data.ok) {
         out.className = 'form-status err';
-        out.textContent = data.error || t('lookupErr');
+        out.textContent = data.error || 'Reference not found.';
         return;
       }
       if (data.order) {
-        out.textContent = `${data.order.ref} · ${money(data.order.total)} · ~${data.order.estMins} ${t('minPrefix')}`;
+        out.innerHTML = `<strong>${esc(data.order.ref)}</strong> · ${money(data.order.total)} · ${esc(data.order.orderType)} (~${data.order.estMins} min)`;
       } else {
-        out.textContent = `${data.booking.ref} · ${data.booking.name} · ${data.booking.guests} ${t('guestsWord')} · ${data.booking.date} ${data.booking.time}`;
+        out.innerHTML = `<strong>${esc(data.booking.ref)}</strong> · ${esc(data.booking.name)} · ${data.booking.guests} guests on ${esc(data.booking.date)} at ${esc(data.booking.time)}`;
       }
     } catch {
       out.className = 'form-status err';
-      out.textContent = t('lookupErr');
+      out.textContent = 'Lookup temporarily unavailable.';
     }
   });
 
-  /* ---------------- Bootstrap Backend Data ---------------- */
+  /* ---------------- Scroll Progress, Header Shadow & Kinetic Marquee ---------------- */
+  let lastY = window.scrollY;
+  let rate = 1;
+  const marqueeAnim = () => {
+    const el = $('#marqueeTrack');
+    return el && el.getAnimations ? el.getAnimations()[0] : null;
+  };
+  function tick() {
+    if (!document.hidden) {
+      const y = window.scrollY;
+      const dy = Math.abs(y - lastY);
+      lastY = y;
+      rate += (1 + Math.min(dy / 12, 4.5) - rate) * 0.1;
+      const anim = marqueeAnim();
+      if (anim) anim.playbackRate = rate;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      $('#prog').style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      $('#siteHeader').classList.toggle('scrolled', y > 24);
+    }
+    requestAnimationFrame(tick);
+  }
+  if (!RM) requestAnimationFrame(tick);
+
+  /* ---------------- Subtle Magnetic Pull on Primary CTAs ---------------- */
+  if (FINE && !RM) {
+    document.addEventListener('mousemove', (e) => {
+      const btn = e.target.closest('.btn.red, .btn.yel');
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const x = ((e.clientX - r.left - r.width / 2) * 0.14).toFixed(1);
+      const y = ((e.clientY - r.top - r.height / 2) * 0.18).toFixed(1);
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    document.addEventListener('mouseout', (e) => {
+      const btn = e.target.closest('.btn.red, .btn.yel');
+      if (btn && !btn.contains(e.relatedTarget)) btn.style.transform = '';
+    });
+  }
+
+  /* ---------------- Hero Letter Drop ---------------- */
+  const hw = $('#heroWordmark');
+  if (hw && !RM) {
+    hw.innerHTML = hw.textContent
+      .split('')
+      .map((ch, i) => `<span class="lt" style="animation-delay:${(0.05 + i * 0.055).toFixed(2)}s">${esc(ch)}</span>`)
+      .join('');
+  }
+
+  /* ---------------- Snappy Preloader ---------------- */
+  const pre = $('#pre');
+  let seen = false;
+  try { seen = sessionStorage.getItem('zzk_pre') === '1'; } catch {}
+  if (RM || seen) {
+    pre?.remove();
+  } else {
+    setTimeout(() => {
+      pre?.classList.add('hide');
+      setTimeout(() => pre?.remove(), 480);
+    }, 950);
+    try { sessionStorage.setItem('zzk_pre', '1'); } catch {}
+  }
+
+  /* ---------------- Bootstrap Live API Data ---------------- */
   async function loadBackend() {
     try {
       const [menuRes, revRes, healthRes] = await Promise.all([
@@ -1249,36 +1288,162 @@
         if (m.ok) {
           state.categories = m.categories;
           state.addons = m.addons;
-          state.coupons = m.coupons || [];
           state.menu = m.items;
           state.menuById = new Map(m.items.map((x) => [x.id, x]));
           state.gstRate = m.gstRate || 0.05;
-          state.apiLive = true;
+          state.apiConnected = true;
+          $('#cartApiBadge').textContent = 'Live API · Server-verified INR pricing';
         }
       }
       if (revRes.ok) {
         const r = await revRes.json();
         if (r.ok) {
-          state.reviews = r.reviews || [];
+          state.reviews = r.reviews;
           state.reviewAvg = r.average;
-          state.reviewCount = r.count || 0;
+          state.reviewCount = r.count;
         }
       }
       if (healthRes.ok) {
         const h = await healthRes.json();
-        if (h.ok && h.clock) updateOpenStatus(h.clock.isOpen, h.clock.closeHour, h.clock.openHour);
+        if (h.ok && h.clock) {
+          updateOpenBadge(h.clock.isOpen, h.clock.closeHour, h.clock.openHour);
+        }
       }
     } catch {
-      state.apiLive = false;
+      $('#cartApiBadge').textContent = 'Offline demo pricing';
     }
-    hydrateInfo();
+    if (!state.menu.length) {
+      // Minimal safety message if API failed
+      state.menu = [];
+    }
+    const spec = state.menuById.get(CFG.special?.id || 'mango-cheesecake-jar');
+    if (spec) $('#specialPrice').textContent = money(spec.price);
     refreshCartUI();
     renderReviews();
   }
 
+  /* ---------------- Cute Glassmorphic Cookie Robot Mascot ---------------- */
+  (function initMascot() {
+    const bot = $('#zzkMascot');
+    const eyes = $('#zzkEyes');
+    if (!bot || !eyes) return;
+
+    const MAX_X = 7.4;
+    const MAX_Y = 4.6;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let pointerX = null;
+    let pointerY = null;
+    let rafId = 0;
+
+    function updateTargetFromPoint(x, y) {
+      const r = bot.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height * 0.53;
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      // High sensitivity: reaches full deflection quickly with small cursor movement
+      const reach = Math.min(1, dist / 75);
+      targetX = Math.max(-MAX_X, Math.min(MAX_X, (dx / dist) * MAX_X * reach));
+      targetY = Math.max(-MAX_Y, Math.min(MAX_Y, (dy / dist) * MAX_Y * reach));
+    }
+
+    function stepEyes() {
+      if (pointerX !== null && pointerY !== null) {
+        updateTargetFromPoint(pointerX, pointerY);
+      }
+      // Snappy yet silky smooth eye interpolation
+      curX += (targetX - curX) * 0.36;
+      curY += (targetY - curY) * 0.36;
+      eyes.setAttribute('transform', `translate(${curX.toFixed(2)} ${curY.toFixed(2)})`);
+      rafId = requestAnimationFrame(stepEyes);
+    }
+
+    if (!RM) {
+      if (FINE) {
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+              pointerX = e.clientX;
+              pointerY = e.clientY;
+            }
+          },
+          { passive: true }
+        );
+        document.addEventListener('mouseleave', () => {
+          pointerX = null;
+          pointerY = null;
+          targetX = 0;
+          targetY = 0;
+        });
+      }
+
+      // Touch devices: eyes look toward the last tap
+      window.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (e.pointerType === 'touch') {
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+            updateTargetFromPoint(e.clientX, e.clientY);
+          }
+        },
+        { passive: true }
+      );
+
+      rafId = requestAnimationFrame(stepEyes);
+
+      // Periodic friendly blink
+      let blinkTimer;
+      const scheduleBlink = () => {
+        const delay = 2600 + Math.random() * 2600;
+        blinkTimer = setTimeout(() => {
+          if (!document.hidden && !bot.matches(':hover') && !bot.classList.contains('broken')) {
+            eyes.classList.add('blink');
+            setTimeout(() => eyes.classList.remove('blink'), 140);
+          }
+          scheduleBlink();
+        }, delay);
+      };
+      scheduleBlink();
+
+      window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(rafId);
+        clearTimeout(blinkTimer);
+      });
+    }
+
+    // Break into jagged cookie shards + crumbs on tap/click, then reassemble!
+    let breaking = false;
+    let happyTimer;
+    let reformTimer;
+    bot.addEventListener('click', () => {
+      if (RM || breaking) return;
+      breaking = true;
+      bot.classList.remove('reform', 'happy');
+      void bot.offsetWidth;
+      bot.classList.add('broken');
+
+      reformTimer = setTimeout(() => {
+        bot.classList.remove('broken');
+        bot.classList.add('reform', 'happy');
+        breaking = false;
+        clearTimeout(happyTimer);
+        happyTimer = setTimeout(() => {
+          bot.classList.remove('happy', 'reform');
+        }, 550);
+      }, 1560);
+    });
+  })();
+
   /* ---------------- Init ---------------- */
+  hydrateConfig();
   applyLang();
   renderGallery();
-  renderRoute(location.pathname, false);
+  applyRoute(true);
   loadBackend();
 })();
